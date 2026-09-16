@@ -1,1 +1,36 @@
+@model IEnumerable<GroupFlow.Models.CourseSession>
 
+@{
+    ViewData["Title"] = "Course Sessions";
+}
+
+<h1>Course Sessions</h1>
+
+<p>
+    <a asp-controller="CourseSession"
+       asp-action="Create"
+       class="btn btn-primary">
+        Create New Session
+    </a>
+</p>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Course Name</th>
+            <th>Semester</th>
+            <th>Join Code</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @foreach (var session in Model)
+        {
+            <tr>
+                <td>@session.CourseName</td>
+                <td>@session.Semester</td>
+                <td>@session.JoinCode</td>
+            </tr>
+        }
+    </tbody>
+</table>
