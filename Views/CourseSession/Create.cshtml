@@ -1,1 +1,30 @@
+@model GroupFlow.Models.CourseSession
 
+@{
+    ViewData["Title"] = "Create Course Session";
+}
+
+<h1>Create Course Session</h1>
+
+<form asp-action="Create" method="post">
+    <div class="mb-3">
+        <label asp-for="CourseName" class="form-label">Course Name</label>
+        <input asp-for="CourseName" class="form-control" />
+        <span asp-validation-for="CourseName" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Semester" class="form-label">Semester</label>
+        <input asp-for="Semester" class="form-control" />
+        <span asp-validation-for="Semester" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="JoinCode" class="form-label">Join Code</label>
+        <input asp-for="JoinCode" class="form-control" />
+        <span asp-validation-for="JoinCode" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Create</button>
+    <a asp-action="Index" class="btn btn-secondary">Back</a>
+</form>
