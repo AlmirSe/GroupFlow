@@ -1,3 +1,8 @@
+using Microsoft.AspNetCore.Mvc;
+using GroupFlow.Data;
+
+namespace GroupFlow.Controllers;
+
 public class CourseSessionController : Controller
 {
     private readonly GroupFlowDbContext _context;
