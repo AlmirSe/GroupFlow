@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using GroupFlow.Data;
 using GroupFlow.Models;
+using GroupFlow.Services;
 
 namespace GroupFlow.Controllers;
 
