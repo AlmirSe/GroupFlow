@@ -37,6 +37,7 @@ public class CourseSessionController : Controller
         {
             _context.CourseSessions.Add(courseSession);
             _context.SaveChanges();
+            courseSession.JoinCode = JoinCodeGenerator.Generate(); 
 
             return RedirectToAction(nameof(Index));
         }
