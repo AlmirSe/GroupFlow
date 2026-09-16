@@ -35,9 +35,10 @@ public class CourseSessionController : Controller
     {
         if (ModelState.IsValid)
         {
+            courseSession.JoinCode = JoinCodeGenerator.Generate();
             _context.CourseSessions.Add(courseSession);
             _context.SaveChanges();
-            courseSession.JoinCode = JoinCodeGenerator.Generate(); 
+            
 
             return RedirectToAction(nameof(Index));
         }
