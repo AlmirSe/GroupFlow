@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using GroupFlow.Data;
+using GroupFlow.Models;
 
 namespace GroupFlow.Controllers;
 
@@ -12,6 +13,7 @@ public class CourseSessionController : Controller
         _context = context;
     }
 
+    // Viser alle course sessions
     public IActionResult Index()
     {
         var courseSessions = _context.CourseSessions.ToList();
@@ -19,8 +21,25 @@ public class CourseSessionController : Controller
         return View(courseSessions);
     }
 
+    // Viser Create-skjemaet
     public IActionResult Create()
     {
         return View();
+    }
+
+    // Tar imot skjemaet og lagrer i databasen
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public IActionResult Create(CourseSession courseSession)
+    {
+        if (ModelState.IsValid)
+        {
+            _context.CourseSessions.Add(courseSession);
+            _context.SaveChanges();
+
+            return RedirectToAction(nameof(Index));
+        }
+
+        return View(courseSession);
     }
 }
