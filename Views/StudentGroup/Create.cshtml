@@ -1,0 +1,25 @@
+@model GroupFlow.Models.StudentGroup
+
+@{
+  ViewData["Title"] = "Create Group";
+}
+
+<h1>Create Group</h1>
+
+<form asp-action="Create" method="post">
+  <input type="hidden"
+  asp-for="CourseSessionId"
+  value="@ViewBag.CourseSessionId" />
+
+  <div class="mb-3">
+    <label asp-for="GroupName" class="form-label">Group Name</label>
+    <input asp-for="GroupName" class="form-control" />
+  </div>
+
+  <div class="mb-3">
+    <label asp-for="ProjectTopic" class="form-label">Project Topic</label>
+    <input asp-for="ProjectTopic" class="form-control" />
+  </div>
+
+  <button type="submit" class="btn btn-primary">Create Group</button>
+</form>

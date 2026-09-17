@@ -23,4 +23,27 @@ public class StudentGroupController : Controller
     ViewBag.CourseSessionId = courseSessionId;
     return View(groups);
   }
+  [HttpGet]
+  public IActionResult Create(int courseSessionId)
+  {
+    ViewBag.CourseSessionId = courseSessionId;
+    return View();
+  }
+
+  [HttpPost]
+  [ValidateAntiForgeryToken]
+  public IActionResult Create(StudentGroup studentGroup)
+  {
+    if (!ModelState.IsValid)
+    {
+      return View(studentGroup);
+    }
+
+    _context.StudentGroups.Add(studentGroup);
+    _context.SaveChanges();
+
+    return RedirectToAction(nameof(Index),
+     new { courseSessionId = studentGroup.CourseSessionId });
+  }
+  
 }
