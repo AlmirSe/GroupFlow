@@ -1,31 +1,442 @@
+/* =========================================================
+   GROUPFLOW - GLOBAL DESIGN
+   ========================================================= */
+
+:root {
+    --gf-primary: #2563eb;
+    --gf-primary-dark: #1d4ed8;
+    --gf-primary-light: #eff6ff;
+
+    --gf-background: #f6f8fb;
+    --gf-surface: #ffffff;
+
+    --gf-text: #172033;
+    --gf-text-muted: #667085;
+
+    --gf-border: #e4e7ec;
+
+    --gf-radius: 12px;
+    --gf-radius-sm: 8px;
+
+    --gf-shadow:
+        0 1px 2px rgba(16, 24, 40, 0.04),
+        0 4px 12px rgba(16, 24, 40, 0.05);
+}
+
+
+/* =========================================================
+   BASE
+   ========================================================= */
+
 html {
-  font-size: 14px;
+    font-size: 14px;
+    position: relative;
+    min-height: 100%;
 }
 
 @media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
-}
-
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
-html {
-  position: relative;
-  min-height: 100%;
+    html {
+        font-size: 16px;
+    }
 }
 
 body {
-  margin-bottom: 60px;
+    min-height: 100vh;
+    margin: 0;
+
+    display: flex;
+    flex-direction: column;
+
+    background-color: var(--gf-background);
+    color: var(--gf-text);
+
+    font-family:
+        Inter,
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        Roboto,
+        Helvetica,
+        Arial,
+        sans-serif;
+
+    line-height: 1.6;
 }
 
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
-  text-align: end;
+
+/* =========================================================
+   TYPOGRAPHY
+   ========================================================= */
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    color: var(--gf-text);
+    font-weight: 700;
+    letter-spacing: -0.025em;
 }
 
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
+h1 {
+    font-size: clamp(2rem, 4vw, 2.75rem);
+}
+
+h2 {
+    font-size: 1.75rem;
+}
+
+p {
+    color: var(--gf-text-muted);
+}
+
+
+/* =========================================================
+   HEADER / NAVBAR
+   ========================================================= */
+
+.site-header {
+    background: var(--gf-surface);
+    border-bottom: 1px solid var(--gf-border);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+}
+
+.site-header .navbar {
+    min-height: 72px;
+    padding-top: 0.75rem;
+    padding-bottom: 0.75rem;
+}
+
+.groupflow-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+
+    color: var(--gf-text) !important;
+    font-size: 1.25rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.brand-icon {
+    width: 36px;
+    height: 36px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 10px;
+
+    background: var(--gf-primary);
+    color: #ffffff;
+
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.navbar-nav {
+    gap: 0.35rem;
+}
+
+.navbar .nav-link {
+    padding: 0.55rem 0.8rem !important;
+
+    color: #475467 !important;
+    font-weight: 500;
+
+    border-radius: 7px;
+
+    transition:
+        color 0.15s ease,
+        background-color 0.15s ease;
+}
+
+.navbar .nav-link:hover {
+    color: var(--gf-primary) !important;
+    background-color: var(--gf-primary-light);
+}
+
+.nav-join-button {
+    padding: 0.5rem 1rem;
+    border-radius: 8px;
+    font-weight: 600;
+}
+
+
+/* =========================================================
+   MAIN CONTENT
+   ========================================================= */
+
+.main-content {
+    flex: 1;
+    padding: 3rem 0 4rem;
+}
+
+.main-content > .container {
+    max-width: 1180px;
+}
+
+
+/* =========================================================
+   CARDS
+   ========================================================= */
+
+.card {
+    border: 1px solid var(--gf-border);
+    border-radius: var(--gf-radius);
+    background: var(--gf-surface);
+    box-shadow: var(--gf-shadow);
+}
+
+.card-header {
+    padding: 1.25rem 1.5rem;
+
+    background-color: var(--gf-surface);
+    border-bottom: 1px solid var(--gf-border);
+
+    font-weight: 600;
+}
+
+.card-body {
+    padding: 1.5rem;
+}
+
+
+/* =========================================================
+   BUTTONS
+   ========================================================= */
+
+.btn {
+    padding: 0.6rem 1rem;
+
+    border-radius: var(--gf-radius-sm);
+
+    font-weight: 600;
+
+    transition:
+        transform 0.15s ease,
+        box-shadow 0.15s ease,
+        background-color 0.15s ease;
+}
+
+.btn-primary {
+    background-color: var(--gf-primary);
+    border-color: var(--gf-primary);
+}
+
+.btn-primary:hover {
+    background-color: var(--gf-primary-dark);
+    border-color: var(--gf-primary-dark);
+}
+
+.btn-outline-primary {
+    color: var(--gf-primary);
+    border-color: #bfdbfe;
+}
+
+.btn-outline-primary:hover {
+    color: #ffffff;
+    background-color: var(--gf-primary);
+    border-color: var(--gf-primary);
+}
+
+.btn-secondary {
+    background-color: #667085;
+    border-color: #667085;
+}
+
+.btn:focus,
+.btn:active:focus {
+    box-shadow:
+        0 0 0 0.15rem #ffffff,
+        0 0 0 0.3rem rgba(37, 99, 235, 0.25);
+}
+
+
+/* =========================================================
+   FORMS
+   ========================================================= */
+
+.form-label {
+    margin-bottom: 0.45rem;
+
+    color: #344054;
+
+    font-size: 0.925rem;
+    font-weight: 600;
+}
+
+.form-control,
+.form-select {
+    min-height: 46px;
+
+    padding: 0.65rem 0.85rem;
+
+    color: var(--gf-text);
+
+    background-color: #ffffff;
+
+    border: 1px solid #d0d5dd;
+    border-radius: var(--gf-radius-sm);
+
+    transition:
+        border-color 0.15s ease,
+        box-shadow 0.15s ease;
+}
+
+.form-control::placeholder {
+    color: #98a2b3;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: #84adff;
+
+    box-shadow:
+        0 0 0 4px rgba(37, 99, 235, 0.10);
+}
+
+
+/* =========================================================
+   TABLES
+   ========================================================= */
+
+.table {
+    margin-bottom: 0;
+
+    color: var(--gf-text);
+
+    vertical-align: middle;
+}
+
+.table thead th {
+    padding: 0.85rem 1rem;
+
+    color: #475467;
+
+    background-color: #f9fafb;
+
+    border-bottom: 1px solid var(--gf-border);
+
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.table tbody td {
+    padding: 1rem;
+
+    border-color: var(--gf-border);
+}
+
+.table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.table tbody tr:hover {
+    background-color: #fafbfc;
+}
+
+
+/* =========================================================
+   ALERTS
+   ========================================================= */
+
+.alert {
+    border-radius: var(--gf-radius-sm);
+    border-width: 1px;
+}
+
+.alert-danger {
+    color: #b42318;
+    background-color: #fef3f2;
+    border-color: #fecdca;
+}
+
+.alert-success {
+    color: #067647;
+    background-color: #ecfdf3;
+    border-color: #abefc6;
+}
+
+
+/* =========================================================
+   FOOTER
+   ========================================================= */
+
+.site-footer {
+    margin-top: auto;
+    padding: 1.5rem 0;
+
+    background-color: var(--gf-surface);
+
+    border-top: 1px solid var(--gf-border);
+}
+
+.footer-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 1rem;
+
+    color: var(--gf-text-muted);
+
+    font-size: 0.875rem;
+}
+
+.footer-brand {
+    margin-right: 0.5rem;
+
+    color: var(--gf-text);
+
+    font-weight: 700;
+}
+
+.footer-description {
+    color: var(--gf-text-muted);
+}
+
+.footer-copyright {
+    white-space: nowrap;
+}
+
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+
+@media (max-width: 767.98px) {
+
+    .main-content {
+        padding-top: 2rem;
+    }
+
+    .navbar-collapse {
+        padding-top: 1rem;
+        padding-bottom: 0.5rem;
+    }
+
+    .navbar-nav {
+        align-items: stretch !important;
+    }
+
+    .nav-join-button {
+        display: block;
+        margin-top: 0.5rem;
+        text-align: center;
+    }
+
+    .footer-content {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .footer-description {
+        display: block;
+        margin-top: 0.2rem;
+    }
 }
