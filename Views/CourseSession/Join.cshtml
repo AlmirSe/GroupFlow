@@ -4,15 +4,26 @@
 
 <h1>Join Course</h1>
 
+<p>Enter the join code provided by your teacher.</p>
+
+@if (ViewBag.Error != null)
+{
+    <div class="alert alert-danger">
+        @ViewBag.Error
+    </div>
+}
+
 <form asp-action="Join" method="post">
 
     <div class="mb-3">
         <label for="joinCode" class="form-label">Join Code</label>
+
         <input type="text"
                id="joinCode"
                name="joinCode"
                class="form-control"
-               placeholder="Enter join code" />
+               placeholder="Enter join code"
+               required />
     </div>
 
     <button type="submit" class="btn btn-primary">
