@@ -1,0 +1,37 @@
+@model IEnumerable<GroupFlow.Models.StudentGroup>
+
+@{
+    ViewData["Title"] = "Student Groups";
+}
+
+<h1>Groups</h1>
+
+<p> 
+  <a class="btn btn-primary"
+  asp-action = "Create"
+  asp-route-courseSessionId="@ViewData["CourseSessionId"]">
+    Create New Group
+</a>
+</p>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th> Group Name </th>
+            <th> Project Topic</th>
+            <th>Members</th>
+
+        </tr>
+    </thead>
+
+    <tbody>
+      @foreach (var group in Model)
+      {
+          <tr>
+              <td>@group.GroupName</td>
+              <td>@group.ProjectTopic</td>
+              <td>@group.Members.Count()</td>
+          </tr>
+      }
+    </tbody>
+</table>
