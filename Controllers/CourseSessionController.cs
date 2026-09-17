@@ -134,6 +134,8 @@ public class CourseSessionController : Controller
         _context.CourseMembers.Add(member);
         _context.SaveChanges();
 
+        //denne delen gjør det mulig å huske hvilen student som bruker applikasjonen.
+        HttpContext.Session.SetInt32("CourseMemberId", member.Id);
 
         // Sender eleven til kurssiden
         return RedirectToAction(

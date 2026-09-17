@@ -33,11 +33,20 @@
               <td>@group.ProjectTopic</td>
               <td>@group.Members.Count()</td>
               <td>
-                  <a asp-action="Edit"
-                   asp-route-id="@group.Id" 
-                   class="btn btn-sm btn-primary">
-                   Edit
-                   </a>
+                  <form asp-action = "JoinGroup" method="post" class="d-inline">
+                    <input type ="hidden" name = "groupId" value ="@group.Id" />
+
+                    <button
+                      type = "submit"
+                      class = "btn btn-primary btn-success btn-sm">
+                      Join
+                    </button>
+                  </form>
+                  <a asp-action = "Edit"
+                  asp-route-id="@group.Id"
+                  class = "btn btn-sm btn-primary">
+                  Edit
+                  </a>
               </td>
           </tr>
       }

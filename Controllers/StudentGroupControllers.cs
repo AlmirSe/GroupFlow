@@ -21,6 +21,8 @@ public class StudentGroupController : Controller
     .ToList();
 
     ViewBag.CourseSessionId = courseSessionId;
+    ViewBag.currentCourseMemeberId =
+    HttpContext.Session.GetInt32("courseSessionId");
     return View(groups);
   }
   [HttpGet]
@@ -28,6 +30,52 @@ public class StudentGroupController : Controller
   {
     ViewBag.CourseSessionId = courseSessionId;
     return View();
+  }
+
+  [HttpPost]
+  [ValidateAntiForgeryToken]
+  public IActionResult JoinGroup(int groupId)
+  {
+    var courseMemberId = 
+    HttpContext.Session.GetInt32("CourseMemberId");
+
+   
+
+    if (courseMemberId == null)
+    {
+      return RedirectToAction("Join", "CourseSession");
+    }
+
+    var courseMember =_context.CourseMembers.Find(courseMemberId.Value);
+    var group = _context.StudentGroups.Find(groupId);
+
+
+    if (courseMember == null || group == null)
+    {
+      return NotFound();
+    }
+    var alreadyInGroup = _context.GroupMembers.Any(m =>
+    m.StudentGroupId == groupId && m.Email.ToLower() == courseMember.Email.ToLower());
+
+    if (alreadyInGroup)
+    {
+      return RedirectToAction(nameof(Index),
+      new { courseSessionId = group.CourseSessionId });
+    }
+
+    var groupMember = new GroupMember
+    {
+      Name = courseMember.Name,
+      Email = courseMember.Email,
+      StudentGroupId = group.Id
+    };
+    
+    _context.GroupMembers.Add(groupMember);
+    _context.SaveChanges();
+ 
+    
+    return RedirectToAction(nameof(Index),
+     new { courseSessionId = group.CourseSessionId });
   }
 
   [HttpPost]
