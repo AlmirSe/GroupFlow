@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using GroupFlow.Data;
 using GroupFlow.Models;
 using GroupFlow.Services;
@@ -20,6 +21,21 @@ public class CourseSessionController : Controller
         var courseSessions = _context.CourseSessions.ToList();
 
         return View(courseSessions);
+    }
+
+    // Viser detaljer om ett kurs og medlemmene i kurset
+    public IActionResult Details(int id)
+    {
+        var courseSession = _context.CourseSessions
+            .Include(c => c.Members)
+            .FirstOrDefault(c => c.Id == id);
+
+        if (courseSession == null)
+        {
+            return NotFound();
+        }
+
+        return View(courseSession);
     }
 
     // Viser Create-skjemaet
@@ -69,21 +85,20 @@ public class CourseSessionController : Controller
             return View();
         }
 
-        // Gjør koden uppercase slik at f.eks. 9aupym også fungerer
+        // Gjør Join Code uppercase slik at f.eks. 9aupym også fungerer
         joinCode = joinCode.Trim().ToUpper();
 
         // Finner kurset som har denne Join Code
         var courseSession = _context.CourseSessions
             .FirstOrDefault(c => c.JoinCode == joinCode);
 
-        // Hvis koden ikke finnes
         if (courseSession == null)
         {
             ViewBag.Error = "Invalid join code.";
             return View();
         }
 
-        // Lager en ny CourseMember
+        // Oppretter medlemmet
         var courseMember = new CourseMember
         {
             Name = name.Trim(),
@@ -91,11 +106,11 @@ public class CourseSessionController : Controller
             CourseSessionId = courseSession.Id
         };
 
-        // Lagrer eleven i databasen
+        // Lagrer medlemmet i databasen
         _context.CourseMembers.Add(courseMember);
         _context.SaveChanges();
 
-        // Sender eleven tilbake til oversikten foreløpig
-        return RedirectToAction(nameof(Index));
+        // Sender brukeren til detaljsiden for kurset
+        return RedirectToAction(nameof(Details), new { id = courseSession.Id });
     }
 }
