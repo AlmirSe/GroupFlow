@@ -1,3 +1,4 @@
+@using Microsoft.AspNetCore.Http.Features
 @model IEnumerable<GroupFlow.Models.CourseSession>
 
 @{
@@ -82,6 +83,15 @@
                                    class="btn btn-outline-primary btn-sm">
                                     View Details
                                 </a>
+                            </td>
+                            <td>
+                                <a asp-controller = "StudentGroup"
+                                asp-action = "Index"
+                                asp-route-courseSessionId="@session.Id"
+                                class = "btn btn-primary btn-sm">
+                                Groups
+                                </a>
+
                             </td>
                         </tr>
                     }
