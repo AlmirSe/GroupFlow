@@ -4,7 +4,7 @@
 
 <h1>Join Course</h1>
 
-<p>Enter the join code provided by your teacher.</p>
+<p>Enter your information and the join code provided by your teacher.</p>
 
 @if (ViewBag.Error != null)
 {
@@ -16,14 +16,30 @@
 <form asp-action="Join" method="post">
 
     <div class="mb-3">
-        <label for="joinCode" class="form-label">Join Code</label>
+        <label for="name" class="form-label">Name</label>
+        <input type="text"
+               id="name"
+               name="name"
+               class="form-control"
+               placeholder="Enter your name" />
+    </div>
 
+    <div class="mb-3">
+        <label for="email" class="form-label">Email</label>
+        <input type="email"
+               id="email"
+               name="email"
+               class="form-control"
+               placeholder="Enter your email" />
+    </div>
+
+    <div class="mb-3">
+        <label for="joinCode" class="form-label">Join Code</label>
         <input type="text"
                id="joinCode"
                name="joinCode"
                class="form-control"
-               placeholder="Enter join code"
-               required />
+               placeholder="Enter join code" />
     </div>
 
     <button type="submit" class="btn btn-primary">
