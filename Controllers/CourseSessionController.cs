@@ -23,6 +23,7 @@ public class CourseSessionController : Controller
     }
 
     // Viser Create-skjemaet
+    [HttpGet]
     public IActionResult Create()
     {
         return View();
@@ -35,7 +36,7 @@ public class CourseSessionController : Controller
     {
         if (ModelState.IsValid)
         {
-            // Genererer join code automatisk
+            // Genererer Join Code automatisk
             courseSession.JoinCode = JoinCodeGenerator.Generate();
 
             _context.CourseSessions.Add(courseSession);
@@ -47,39 +48,54 @@ public class CourseSessionController : Controller
         return View(courseSession);
     }
 
-    // Viser siden hvor eleven skriver inn Join Code
+    // Viser siden hvor eleven kan bli med i et kurs
     [HttpGet]
     public IActionResult Join()
     {
         return View();
     }
 
-    // Tar imot Join Code fra eleven
+    // Tar imot navn, e-post og Join Code fra eleven
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public IActionResult Join(string joinCode)
+    public IActionResult Join(string name, string email, string joinCode)
     {
-        if (string.IsNullOrWhiteSpace(joinCode))
+        // Sjekker at alle feltene er fylt ut
+        if (string.IsNullOrWhiteSpace(name) ||
+            string.IsNullOrWhiteSpace(email) ||
+            string.IsNullOrWhiteSpace(joinCode))
         {
-            ViewBag.Error = "Please enter a join code.";
+            ViewBag.Error = "Please fill in all fields.";
             return View();
         }
 
         // Gjør koden uppercase slik at f.eks. 9aupym også fungerer
         joinCode = joinCode.Trim().ToUpper();
 
-        // Finner kurset med denne koden
+        // Finner kurset som har denne Join Code
         var courseSession = _context.CourseSessions
             .FirstOrDefault(c => c.JoinCode == joinCode);
 
+        // Hvis koden ikke finnes
         if (courseSession == null)
         {
             ViewBag.Error = "Invalid join code.";
             return View();
         }
 
-        // Foreløpig sender vi eleven tilbake til oversikten.
-        // Senere kan vi registrere eleven i kurset her.
+        // Lager en ny CourseMember
+        var courseMember = new CourseMember
+        {
+            Name = name.Trim(),
+            Email = email.Trim(),
+            CourseSessionId = courseSession.Id
+        };
+
+        // Lagrer eleven i databasen
+        _context.CourseMembers.Add(courseMember);
+        _context.SaveChanges();
+
+        // Sender eleven tilbake til oversikten foreløpig
         return RedirectToAction(nameof(Index));
     }
 }
