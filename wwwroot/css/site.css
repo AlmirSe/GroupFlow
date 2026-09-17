@@ -949,3 +949,84 @@ main {
         width: 100%;
     }
 }
+/* =========================================================
+   JOIN COURSE PAGE
+   ========================================================= */
+
+.join-error {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+
+    margin-bottom: 1.5rem;
+    padding: 0.9rem 1rem;
+}
+
+.join-error strong {
+    font-size: 0.875rem;
+}
+
+.join-error span {
+    font-size: 0.825rem;
+}
+
+
+/* JOIN CODE INPUT */
+
+.join-code-input {
+    font-family:
+        "SFMono-Regular",
+        Consolas,
+        "Liberation Mono",
+        monospace;
+
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+
+/* INFORMATION BOX */
+
+.join-information {
+    display: flex;
+    align-items: flex-start;
+
+    gap: 0.8rem;
+
+    margin: 0.5rem 0 1.75rem;
+    padding: 1rem;
+
+    background-color: #f8fafc;
+
+    border: 1px solid var(--gf-border);
+    border-radius: var(--gf-radius-small);
+}
+
+.join-information strong {
+    display: block;
+
+    margin-bottom: 0.2rem;
+
+    color: var(--gf-text);
+
+    font-size: 0.875rem;
+}
+
+.join-information p {
+    margin: 0;
+
+    color: var(--gf-text-muted);
+
+    font-size: 0.8rem;
+}
+
+
+/* MOBILE */
+
+@media (max-width: 575.98px) {
+
+    .join-information {
+        padding: 0.9rem;
+    }
+}
