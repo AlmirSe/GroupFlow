@@ -16,6 +16,30 @@ namespace GroupFlow.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "10.0.12");
 
+            modelBuilder.Entity("GroupFlow.Models.CourseMember", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("CourseSessionId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CourseSessionId");
+
+                    b.ToTable("CourseMembers");
+                });
+
             modelBuilder.Entity("GroupFlow.Models.CourseSession", b =>
                 {
                     b.Property<int>("Id")
@@ -87,6 +111,17 @@ namespace GroupFlow.Migrations
                     b.ToTable("StudentGroups");
                 });
 
+            modelBuilder.Entity("GroupFlow.Models.CourseMember", b =>
+                {
+                    b.HasOne("GroupFlow.Models.CourseSession", "CourseSession")
+                        .WithMany("Members")
+                        .HasForeignKey("CourseSessionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CourseSession");
+                });
+
             modelBuilder.Entity("GroupFlow.Models.GroupMember", b =>
                 {
                     b.HasOne("GroupFlow.Models.StudentGroup", "StudentGroup")
@@ -112,6 +147,8 @@ namespace GroupFlow.Migrations
             modelBuilder.Entity("GroupFlow.Models.CourseSession", b =>
                 {
                     b.Navigation("Groups");
+
+                    b.Navigation("Members");
                 });
 
             modelBuilder.Entity("GroupFlow.Models.StudentGroup", b =>
