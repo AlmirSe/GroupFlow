@@ -15,11 +15,10 @@ public class CourseSessionController : Controller
         _context = context;
     }
 
-    // -------------------------------------------------
+    // --------------------------------------------------
     // INDEX
     // Viser alle kurs
-    // -------------------------------------------------
-    [HttpGet]
+    // --------------------------------------------------
     public IActionResult Index()
     {
         var courseSessions = _context.CourseSessions.ToList();
@@ -28,30 +27,10 @@ public class CourseSessionController : Controller
     }
 
 
-    // -------------------------------------------------
-    // DETAILS
-    // Viser ett kurs og alle medlemmer i kurset
-    // -------------------------------------------------
-    [HttpGet]
-    public IActionResult Details(int id)
-    {
-        var courseSession = _context.CourseSessions
-            .Include(c => c.Members)
-            .FirstOrDefault(c => c.Id == id);
-
-        if (courseSession == null)
-        {
-            return NotFound();
-        }
-
-        return View(courseSession);
-    }
-
-
-    // -------------------------------------------------
+    // --------------------------------------------------
     // CREATE - GET
-    // Viser skjema for å opprette et nytt kurs
-    // -------------------------------------------------
+    // Viser siden for å opprette et nytt kurs
+    // --------------------------------------------------
     [HttpGet]
     public IActionResult Create()
     {
@@ -59,10 +38,10 @@ public class CourseSessionController : Controller
     }
 
 
-    // -------------------------------------------------
+    // --------------------------------------------------
     // CREATE - POST
     // Oppretter et nytt kurs
-    // -------------------------------------------------
+    // --------------------------------------------------
     [HttpPost]
     [ValidateAntiForgeryToken]
     public IActionResult Create(CourseSession courseSession)
@@ -82,10 +61,11 @@ public class CourseSessionController : Controller
     }
 
 
-    // -------------------------------------------------
+    // --------------------------------------------------
     // JOIN - GET
-    // Viser siden der eleven kan joine et kurs
-    // -------------------------------------------------
+    // Viser siden der eleven skriver inn
+    // navn, e-post og Join Code
+    // --------------------------------------------------
     [HttpGet]
     public IActionResult Join()
     {
@@ -93,10 +73,10 @@ public class CourseSessionController : Controller
     }
 
 
-    // -------------------------------------------------
+    // --------------------------------------------------
     // JOIN - POST
-    // Tar imot navn, e-post og Join Code
-    // -------------------------------------------------
+    // Registrerer eleven i kurset
+    // --------------------------------------------------
     [HttpPost]
     [ValidateAntiForgeryToken]
     public IActionResult Join(string name, string email, string joinCode)
@@ -110,17 +90,15 @@ public class CourseSessionController : Controller
             return View();
         }
 
-
         // Rydder opp input
         name = name.Trim();
-        email = email.Trim();
+        email = email.Trim().ToLower();
         joinCode = joinCode.Trim().ToUpper();
 
 
         // Finner kurset som har denne Join Code
         var courseSession = _context.CourseSessions
             .FirstOrDefault(c => c.JoinCode == joinCode);
-
 
         // Hvis Join Code ikke finnes
         if (courseSession == null)
@@ -132,22 +110,18 @@ public class CourseSessionController : Controller
 
         // Sjekker om denne e-posten allerede
         // er registrert i dette kurset
-        var alreadyJoined = _context.CourseMembers
-            .Any(m =>
-                m.CourseSessionId == courseSession.Id &&
-                m.Email.ToLower() == email.ToLower()
-            );
+        bool alreadyMember = _context.CourseMembers.Any(m =>
+            m.CourseSessionId == courseSession.Id &&
+            m.Email.ToLower() == email);
 
-
-        // Hvis studenten allerede er medlem
-        if (alreadyJoined)
+        if (alreadyMember)
         {
             ViewBag.Error = "This email has already joined this course.";
             return View();
         }
 
 
-        // Lager nytt medlem
+        // Oppretter nytt medlem
         var member = new CourseMember
         {
             Name = name,
@@ -161,10 +135,31 @@ public class CourseSessionController : Controller
         _context.SaveChanges();
 
 
-        // Sender studenten til detaljsiden for kurset
+        // Sender eleven til kurssiden
         return RedirectToAction(
             nameof(Details),
             new { id = courseSession.Id }
         );
+    }
+
+
+    // --------------------------------------------------
+    // DETAILS
+    // Viser informasjon om ett kurs
+    // og alle medlemmene i kurset
+    // --------------------------------------------------
+    [HttpGet]
+    public IActionResult Details(int id)
+    {
+        var courseSession = _context.CourseSessions
+            .Include(c => c.Members)
+            .FirstOrDefault(c => c.Id == id);
+
+        if (courseSession == null)
+        {
+            return NotFound();
+        }
+
+        return View(courseSession);
     }
 }
