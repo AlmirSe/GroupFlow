@@ -15,7 +15,7 @@ public class CourseSessionController : Controller
         _context = context;
     }
 
-    // Viser alle course sessions
+    // Viser alle kurs
     public IActionResult Index()
     {
         var courseSessions = _context.CourseSessions.ToList();
@@ -23,7 +23,8 @@ public class CourseSessionController : Controller
         return View(courseSessions);
     }
 
-    // Viser detaljer om ett kurs og medlemmene i kurset
+    // Viser detaljer for ett kurs + medlemmer som har joinet
+    [HttpGet]
     public IActionResult Details(int id)
     {
         var courseSession = _context.CourseSessions
@@ -38,21 +39,21 @@ public class CourseSessionController : Controller
         return View(courseSession);
     }
 
-    // Viser Create-skjemaet
+    // Viser skjema for å opprette nytt kurs
     [HttpGet]
     public IActionResult Create()
     {
         return View();
     }
 
-    // Tar imot Create-skjemaet og lagrer i databasen
+    // Oppretter nytt kurs
     [HttpPost]
     [ValidateAntiForgeryToken]
     public IActionResult Create(CourseSession courseSession)
     {
         if (ModelState.IsValid)
         {
-            // Genererer Join Code automatisk
+            // Lager automatisk Join Code
             courseSession.JoinCode = JoinCodeGenerator.Generate();
 
             _context.CourseSessions.Add(courseSession);
@@ -85,7 +86,7 @@ public class CourseSessionController : Controller
             return View();
         }
 
-        // Gjør Join Code uppercase slik at f.eks. 9aupym også fungerer
+        // Gjør Join Code uppercase
         joinCode = joinCode.Trim().ToUpper();
 
         // Finner kurset som har denne Join Code
@@ -98,8 +99,8 @@ public class CourseSessionController : Controller
             return View();
         }
 
-        // Oppretter medlemmet
-        var courseMember = new CourseMember
+        // Lager et nytt medlem
+        var member = new CourseMember
         {
             Name = name.Trim(),
             Email = email.Trim(),
@@ -107,10 +108,13 @@ public class CourseSessionController : Controller
         };
 
         // Lagrer medlemmet i databasen
-        _context.CourseMembers.Add(courseMember);
+        _context.CourseMembers.Add(member);
         _context.SaveChanges();
 
-        // Sender brukeren til detaljsiden for kurset
-        return RedirectToAction(nameof(Details), new { id = courseSession.Id });
+        // Sender eleven til detaljsiden for kurset
+        return RedirectToAction(
+            nameof(Details),
+            new { id = courseSession.Id }
+        );
     }
 }
