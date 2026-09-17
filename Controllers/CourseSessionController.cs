@@ -16,6 +16,7 @@ public class CourseSessionController : Controller
     }
 
     // Viser alle kurs
+    [HttpGet]
     public IActionResult Index()
     {
         var courseSessions = _context.CourseSessions.ToList();
@@ -23,7 +24,8 @@ public class CourseSessionController : Controller
         return View(courseSessions);
     }
 
-    // Viser detaljer for ett kurs + medlemmer som har joinet
+    // Viser detaljsiden for ett kurs
+    // og alle medlemmer som har joinet kurset
     [HttpGet]
     public IActionResult Details(int id)
     {
@@ -39,40 +41,41 @@ public class CourseSessionController : Controller
         return View(courseSession);
     }
 
-    // Viser skjema for å opprette nytt kurs
+    // Viser skjema for å opprette et nytt kurs
     [HttpGet]
     public IActionResult Create()
     {
         return View();
     }
 
-    // Oppretter nytt kurs
+    // Oppretter et nytt kurs
     [HttpPost]
     [ValidateAntiForgeryToken]
     public IActionResult Create(CourseSession courseSession)
     {
-        if (ModelState.IsValid)
+        if (!ModelState.IsValid)
         {
-            // Lager automatisk Join Code
-            courseSession.JoinCode = JoinCodeGenerator.Generate();
-
-            _context.CourseSessions.Add(courseSession);
-            _context.SaveChanges();
-
-            return RedirectToAction(nameof(Index));
+            return View(courseSession);
         }
 
-        return View(courseSession);
+        // Genererer Join Code automatisk
+        courseSession.JoinCode = JoinCodeGenerator.Generate();
+
+        _context.CourseSessions.Add(courseSession);
+        _context.SaveChanges();
+
+        return RedirectToAction(nameof(Index));
     }
 
-    // Viser siden hvor eleven kan bli med i et kurs
+    // Viser siden der eleven skriver inn
+    // navn, e-post og Join Code
     [HttpGet]
     public IActionResult Join()
     {
         return View();
     }
 
-    // Tar imot navn, e-post og Join Code fra eleven
+    // Kjøres når eleven trykker "Join Course"
     [HttpPost]
     [ValidateAntiForgeryToken]
     public IActionResult Join(string name, string email, string joinCode)
@@ -86,20 +89,21 @@ public class CourseSessionController : Controller
             return View();
         }
 
-        // Gjør Join Code uppercase
+        // Fjerner mellomrom og gjør Join Code uppercase
         joinCode = joinCode.Trim().ToUpper();
 
         // Finner kurset som har denne Join Code
         var courseSession = _context.CourseSessions
             .FirstOrDefault(c => c.JoinCode == joinCode);
 
+        // Hvis Join Code ikke finnes
         if (courseSession == null)
         {
             ViewBag.Error = "Invalid join code.";
             return View();
         }
 
-        // Lager et nytt medlem
+        // Lager nytt CourseMember
         var member = new CourseMember
         {
             Name = name.Trim(),
