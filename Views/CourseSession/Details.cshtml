@@ -1,0 +1,46 @@
+@model GroupFlow.Models.CourseSession
+
+@{
+    ViewData["Title"] = "Course Details";
+}
+
+<h1>@Model.CourseName</h1>
+
+<div class="mb-4">
+    <p><strong>Semester:</strong> @Model.Semester</p>
+    <p><strong>Join Code:</strong> @Model.JoinCode</p>
+</div>
+
+<h2>Members</h2>
+
+@if (Model.Members == null || !Model.Members.Any())
+{
+    <div class="alert alert-info">
+        No students have joined this course yet.
+    </div>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Email</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @foreach (var member in Model.Members)
+            {
+                <tr>
+                    <td>@member.Name</td>
+                    <td>@member.Email</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<a asp-action="Index" class="btn btn-secondary">
+    Back
+</a>
