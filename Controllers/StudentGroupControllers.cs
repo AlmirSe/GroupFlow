@@ -45,5 +45,30 @@ public class StudentGroupController : Controller
     return RedirectToAction(nameof(Index),
      new { courseSessionId = studentGroup.CourseSessionId });
   }
-  
+  [HttpGet]
+  public IActionResult Edit(int id)
+  {
+    var studentGroup = _context.StudentGroups.Find(id);
+
+    if (studentGroup == null)
+    {
+      return NotFound();
+    }
+    return View(studentGroup);
+  }
+  [HttpPost]
+  [ValidateAntiForgeryToken]
+  public IActionResult Edit(StudentGroup studentGroup)
+  {
+    if (!ModelState.IsValid)
+    {
+      return View(studentGroup);
+    }
+
+    _context.StudentGroups.Update(studentGroup);
+    _context.SaveChanges();
+
+    return RedirectToAction(nameof(Index),
+     new { courseSessionId = studentGroup.CourseSessionId });
+  }
 }

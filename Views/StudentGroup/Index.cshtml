@@ -20,6 +20,7 @@
             <th> Group Name </th>
             <th> Project Topic</th>
             <th>Members</th>
+            <th>Actions</th>
 
         </tr>
     </thead>
@@ -31,6 +32,13 @@
               <td>@group.GroupName</td>
               <td>@group.ProjectTopic</td>
               <td>@group.Members.Count()</td>
+              <td>
+                  <a asp-action="Edit"
+                   asp-route-id="@group.Id" 
+                   class="btn btn-sm btn-primary">
+                   Edit
+                   </a>
+              </td>
           </tr>
       }
     </tbody>
