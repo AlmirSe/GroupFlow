@@ -11,5 +11,6 @@ public class GroupFlowDbContext : DbContext
 
     public DbSet<StudentGroup> StudentGroups { get; set; } = null!;
     public DbSet<CourseSession> CourseSessions { get; set; } = null!;
+    public DbSet<CourseMember> CourseMembers { get; set; } = null!;
     public DbSet<GroupMember> GroupMembers { get; set; } = null!;
 }
