@@ -4,21 +4,127 @@
     ViewData["Title"] = "Create Course Session";
 }
 
-<h1>Create Course Session</h1>
+<div class="form-page">
 
-<form asp-action="Create" method="post">
-    <div class="mb-3">
-        <label asp-for="CourseName" class="form-label">Course Name</label>
-        <input asp-for="CourseName" class="form-control" />
-        <span asp-validation-for="CourseName" class="text-danger"></span>
+    <div class="form-page-header">
+        <span class="page-label">COURSES</span>
+
+        <h1>Create Course Session</h1>
+
+        <p>
+            Create a new course session. A unique join code will be
+            generated automatically for students.
+        </p>
     </div>
 
-    <div class="mb-3">
-        <label asp-for="Semester" class="form-label">Semester</label>
-        <input asp-for="Semester" class="form-control" />
-        <span asp-validation-for="Semester" class="text-danger"></span>
+
+    <div class="form-card">
+
+        <div class="form-card-header">
+            <h2>Course Information</h2>
+            <p>Enter the basic information for the course session.</p>
+        </div>
+
+
+        <div class="form-card-body">
+
+            <form asp-action="Create" method="post">
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger mb-3">
+                </div>
+
+
+                <!-- Course Name -->
+                <div class="mb-4">
+
+                    <label asp-for="CourseName"
+                           class="form-label">
+                        Course Name
+                    </label>
+
+                    <input asp-for="CourseName"
+                           class="form-control"
+                           placeholder="e.g. Web Applications" />
+
+                    <span asp-validation-for="CourseName"
+                          class="text-danger">
+                    </span>
+
+                    <div class="form-help">
+                        Enter the name of the course.
+                    </div>
+
+                </div>
+
+
+                <!-- Semester -->
+                <div class="mb-4">
+
+                    <label asp-for="Semester"
+                           class="form-label">
+                        Semester
+                    </label>
+
+                    <input asp-for="Semester"
+                           class="form-control"
+                           placeholder="e.g. 2026H" />
+
+                    <span asp-validation-for="Semester"
+                          class="text-danger">
+                    </span>
+
+                    <div class="form-help">
+                        Enter the semester for this course session.
+                    </div>
+
+                </div>
+
+
+                <!-- Join Code information -->
+                <div class="join-code-information">
+
+                    <div class="info-icon">
+                        i
+                    </div>
+
+                    <div>
+                        <strong>Join code generated automatically</strong>
+
+                        <p>
+                            After creating the course, GroupFlow will generate
+                            a unique join code that students can use to join.
+                        </p>
+                    </div>
+
+                </div>
+
+
+                <!-- Buttons -->
+                <div class="form-actions">
+
+                    <a asp-action="Index"
+                       class="btn btn-light">
+                        Cancel
+                    </a>
+
+                    <button type="submit"
+                            class="btn btn-primary">
+                        Create Course
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
     </div>
 
-    <button type="submit" class="btn btn-primary">Create</button>
-    <a asp-action="Index" class="btn btn-secondary">Back</a>
-</form>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
