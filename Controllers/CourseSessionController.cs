@@ -15,7 +15,10 @@ public class CourseSessionController : Controller
         _context = context;
     }
 
+    // -------------------------------------------------
+    // INDEX
     // Viser alle kurs
+    // -------------------------------------------------
     [HttpGet]
     public IActionResult Index()
     {
@@ -24,8 +27,11 @@ public class CourseSessionController : Controller
         return View(courseSessions);
     }
 
-    // Viser detaljsiden for ett kurs
-    // og alle medlemmer som har joinet kurset
+
+    // -------------------------------------------------
+    // DETAILS
+    // Viser ett kurs og alle medlemmer i kurset
+    // -------------------------------------------------
     [HttpGet]
     public IActionResult Details(int id)
     {
@@ -41,14 +47,22 @@ public class CourseSessionController : Controller
         return View(courseSession);
     }
 
+
+    // -------------------------------------------------
+    // CREATE - GET
     // Viser skjema for å opprette et nytt kurs
+    // -------------------------------------------------
     [HttpGet]
     public IActionResult Create()
     {
         return View();
     }
 
+
+    // -------------------------------------------------
+    // CREATE - POST
     // Oppretter et nytt kurs
+    // -------------------------------------------------
     [HttpPost]
     [ValidateAntiForgeryToken]
     public IActionResult Create(CourseSession courseSession)
@@ -67,15 +81,22 @@ public class CourseSessionController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    // Viser siden der eleven skriver inn
-    // navn, e-post og Join Code
+
+    // -------------------------------------------------
+    // JOIN - GET
+    // Viser siden der eleven kan joine et kurs
+    // -------------------------------------------------
     [HttpGet]
     public IActionResult Join()
     {
         return View();
     }
 
-    // Kjøres når eleven trykker "Join Course"
+
+    // -------------------------------------------------
+    // JOIN - POST
+    // Tar imot navn, e-post og Join Code
+    // -------------------------------------------------
     [HttpPost]
     [ValidateAntiForgeryToken]
     public IActionResult Join(string name, string email, string joinCode)
@@ -89,12 +110,17 @@ public class CourseSessionController : Controller
             return View();
         }
 
-        // Fjerner mellomrom og gjør Join Code uppercase
+
+        // Rydder opp input
+        name = name.Trim();
+        email = email.Trim();
         joinCode = joinCode.Trim().ToUpper();
+
 
         // Finner kurset som har denne Join Code
         var courseSession = _context.CourseSessions
             .FirstOrDefault(c => c.JoinCode == joinCode);
+
 
         // Hvis Join Code ikke finnes
         if (courseSession == null)
@@ -103,19 +129,39 @@ public class CourseSessionController : Controller
             return View();
         }
 
-        // Lager nytt CourseMember
+
+        // Sjekker om denne e-posten allerede
+        // er registrert i dette kurset
+        var alreadyJoined = _context.CourseMembers
+            .Any(m =>
+                m.CourseSessionId == courseSession.Id &&
+                m.Email.ToLower() == email.ToLower()
+            );
+
+
+        // Hvis studenten allerede er medlem
+        if (alreadyJoined)
+        {
+            ViewBag.Error = "This email has already joined this course.";
+            return View();
+        }
+
+
+        // Lager nytt medlem
         var member = new CourseMember
         {
-            Name = name.Trim(),
-            Email = email.Trim(),
+            Name = name,
+            Email = email,
             CourseSessionId = courseSession.Id
         };
+
 
         // Lagrer medlemmet i databasen
         _context.CourseMembers.Add(member);
         _context.SaveChanges();
 
-        // Sender eleven til detaljsiden for kurset
+
+        // Sender studenten til detaljsiden for kurset
         return RedirectToAction(
             nameof(Details),
             new { id = courseSession.Id }
