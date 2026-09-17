@@ -1,1 +1,26 @@
+@{
+    ViewData["Title"] = "Join Course";
+}
 
+<h1>Join Course</h1>
+
+<form asp-action="Join" method="post">
+
+    <div class="mb-3">
+        <label for="joinCode" class="form-label">Join Code</label>
+        <input type="text"
+               id="joinCode"
+               name="joinCode"
+               class="form-control"
+               placeholder="Enter join code" />
+    </div>
+
+    <button type="submit" class="btn btn-primary">
+        Join Course
+    </button>
+
+    <a asp-action="Index" class="btn btn-secondary">
+        Back
+    </a>
+
+</form>
