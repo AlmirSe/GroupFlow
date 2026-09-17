@@ -1,37 +1,50 @@
 /* =========================================================
-   GROUPFLOW - GLOBAL DESIGN
+   GROUPFLOW - GLOBAL STYLES
    ========================================================= */
+
+
+/* ---------------------------------------------------------
+   VARIABLES
+   --------------------------------------------------------- */
 
 :root {
     --gf-primary: #2563eb;
     --gf-primary-dark: #1d4ed8;
     --gf-primary-light: #eff6ff;
 
-    --gf-background: #f6f8fb;
+    --gf-background: #f8fafc;
     --gf-surface: #ffffff;
 
-    --gf-text: #172033;
+    --gf-text: #101828;
+    --gf-text-secondary: #344054;
     --gf-text-muted: #667085;
 
     --gf-border: #e4e7ec;
+    --gf-border-dark: #d0d5dd;
 
-    --gf-radius: 12px;
-    --gf-radius-sm: 8px;
+    --gf-success: #16a34a;
+    --gf-danger: #dc2626;
+
+    --gf-radius: 10px;
+    --gf-radius-small: 7px;
 
     --gf-shadow:
         0 1px 2px rgba(16, 24, 40, 0.04),
-        0 4px 12px rgba(16, 24, 40, 0.05);
+        0 1px 3px rgba(16, 24, 40, 0.08);
+
+    --gf-shadow-hover:
+        0 4px 12px rgba(16, 24, 40, 0.08);
 }
 
 
-/* =========================================================
-   BASE
-   ========================================================= */
+/* ---------------------------------------------------------
+   HTML / BODY
+   --------------------------------------------------------- */
 
 html {
-    font-size: 14px;
     position: relative;
     min-height: 100%;
+    font-size: 14px;
 }
 
 @media (min-width: 768px) {
@@ -43,9 +56,7 @@ html {
 body {
     min-height: 100vh;
     margin: 0;
-
-    display: flex;
-    flex-direction: column;
+    margin-bottom: 70px;
 
     background-color: var(--gf-background);
     color: var(--gf-text);
@@ -60,13 +71,13 @@ body {
         Arial,
         sans-serif;
 
-    line-height: 1.6;
+    line-height: 1.5;
 }
 
 
-/* =========================================================
+/* ---------------------------------------------------------
    TYPOGRAPHY
-   ========================================================= */
+   --------------------------------------------------------- */
 
 h1,
 h2,
@@ -75,80 +86,61 @@ h4,
 h5,
 h6 {
     color: var(--gf-text);
-    font-weight: 700;
-    letter-spacing: -0.025em;
+    font-weight: 650;
+    letter-spacing: -0.02em;
 }
 
 h1 {
-    font-size: clamp(2rem, 4vw, 2.75rem);
-}
-
-h2 {
-    font-size: 1.75rem;
+    font-size: 2rem;
 }
 
 p {
     color: var(--gf-text-muted);
 }
 
-
-/* =========================================================
-   HEADER / NAVBAR
-   ========================================================= */
-
-.site-header {
-    background: var(--gf-surface);
-    border-bottom: 1px solid var(--gf-border);
-    position: sticky;
-    top: 0;
-    z-index: 1000;
-}
-
-.site-header .navbar {
-    min-height: 72px;
-    padding-top: 0.75rem;
-    padding-bottom: 0.75rem;
-}
-
-.groupflow-brand {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.65rem;
-
-    color: var(--gf-text) !important;
-    font-size: 1.25rem;
-    font-weight: 700;
+a {
+    color: var(--gf-primary);
     text-decoration: none;
 }
 
-.brand-icon {
-    width: 36px;
-    height: 36px;
-
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-
-    border-radius: 10px;
-
-    background: var(--gf-primary);
-    color: #ffffff;
-
-    font-size: 1rem;
-    font-weight: 700;
+a:hover {
+    color: var(--gf-primary-dark);
 }
 
-.navbar-nav {
-    gap: 0.35rem;
+
+/* =========================================================
+   NAVBAR
+   ========================================================= */
+
+.navbar {
+    min-height: 68px;
+
+    background-color: var(--gf-surface) !important;
+
+    border-bottom: 1px solid var(--gf-border) !important;
+
+    box-shadow: none !important;
+}
+
+.navbar-brand {
+    color: var(--gf-text) !important;
+
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+}
+
+.navbar-brand:hover {
+    color: var(--gf-primary) !important;
 }
 
 .navbar .nav-link {
-    padding: 0.55rem 0.8rem !important;
+    margin-left: 0.3rem;
 
-    color: #475467 !important;
+    color: var(--gf-text-muted) !important;
+
+    font-size: 0.9rem;
     font-weight: 500;
-
-    border-radius: 7px;
 
     transition:
         color 0.15s ease,
@@ -157,13 +149,6 @@ p {
 
 .navbar .nav-link:hover {
     color: var(--gf-primary) !important;
-    background-color: var(--gf-primary-light);
-}
-
-.nav-join-button {
-    padding: 0.5rem 1rem;
-    border-radius: 8px;
-    font-weight: 600;
 }
 
 
@@ -171,38 +156,13 @@ p {
    MAIN CONTENT
    ========================================================= */
 
-.main-content {
-    flex: 1;
-    padding: 3rem 0 4rem;
+main {
+    padding-top: 2.5rem;
+    padding-bottom: 3rem;
 }
 
-.main-content > .container {
-    max-width: 1180px;
-}
-
-
-/* =========================================================
-   CARDS
-   ========================================================= */
-
-.card {
-    border: 1px solid var(--gf-border);
-    border-radius: var(--gf-radius);
-    background: var(--gf-surface);
-    box-shadow: var(--gf-shadow);
-}
-
-.card-header {
-    padding: 1.25rem 1.5rem;
-
-    background-color: var(--gf-surface);
-    border-bottom: 1px solid var(--gf-border);
-
-    font-weight: 600;
-}
-
-.card-body {
-    padding: 1.5rem;
+.container {
+    max-width: 1200px;
 }
 
 
@@ -211,31 +171,53 @@ p {
    ========================================================= */
 
 .btn {
-    padding: 0.6rem 1rem;
+    padding: 0.55rem 0.95rem;
 
-    border-radius: var(--gf-radius-sm);
+    border-radius: var(--gf-radius-small);
 
+    font-size: 0.875rem;
     font-weight: 600;
 
     transition:
-        transform 0.15s ease,
+        background-color 0.15s ease,
+        border-color 0.15s ease,
+        color 0.15s ease,
         box-shadow 0.15s ease,
-        background-color 0.15s ease;
+        transform 0.15s ease;
+}
+
+.btn:hover {
+    transform: translateY(-1px);
 }
 
 .btn-primary {
+    color: #ffffff;
     background-color: var(--gf-primary);
     border-color: var(--gf-primary);
 }
 
 .btn-primary:hover {
+    color: #ffffff;
     background-color: var(--gf-primary-dark);
     border-color: var(--gf-primary-dark);
 }
 
+.btn-secondary {
+    color: #ffffff;
+    background-color: #667085;
+    border-color: #667085;
+}
+
+.btn-secondary:hover {
+    color: #ffffff;
+    background-color: #475467;
+    border-color: #475467;
+}
+
 .btn-outline-primary {
     color: var(--gf-primary);
-    border-color: #bfdbfe;
+    background-color: transparent;
+    border-color: #b2ccff;
 }
 
 .btn-outline-primary:hover {
@@ -244,16 +226,10 @@ p {
     border-color: var(--gf-primary);
 }
 
-.btn-secondary {
-    background-color: #667085;
-    border-color: #667085;
-}
-
 .btn:focus,
-.btn:active:focus {
-    box-shadow:
-        0 0 0 0.15rem #ffffff,
-        0 0 0 0.3rem rgba(37, 99, 235, 0.25);
+.btn:active:focus,
+.btn-link.nav-link:focus {
+    box-shadow: 0 0 0 0.2rem rgba(37, 99, 235, 0.15);
 }
 
 
@@ -262,42 +238,59 @@ p {
    ========================================================= */
 
 .form-label {
-    margin-bottom: 0.45rem;
+    margin-bottom: 0.4rem;
 
-    color: #344054;
+    color: var(--gf-text-secondary);
 
-    font-size: 0.925rem;
+    font-size: 0.875rem;
     font-weight: 600;
 }
 
 .form-control,
 .form-select {
-    min-height: 46px;
+    min-height: 44px;
 
-    padding: 0.65rem 0.85rem;
+    padding: 0.6rem 0.75rem;
 
     color: var(--gf-text);
-
     background-color: #ffffff;
 
-    border: 1px solid #d0d5dd;
-    border-radius: var(--gf-radius-sm);
+    border: 1px solid var(--gf-border-dark);
+    border-radius: var(--gf-radius-small);
+
+    font-size: 0.9rem;
 
     transition:
         border-color 0.15s ease,
         box-shadow 0.15s ease;
 }
 
-.form-control::placeholder {
-    color: #98a2b3;
+.form-control:hover,
+.form-select:hover {
+    border-color: #98a2b3;
 }
 
 .form-control:focus,
 .form-select:focus {
-    border-color: #84adff;
+    border-color: var(--gf-primary);
 
     box-shadow:
-        0 0 0 4px rgba(37, 99, 235, 0.10);
+        0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.form-control::placeholder {
+    color: #98a2b3;
+}
+
+.form-floating > .form-control-plaintext::placeholder,
+.form-floating > .form-control::placeholder {
+    color: var(--bs-secondary-color);
+    text-align: end;
+}
+
+.form-floating > .form-control-plaintext:focus::placeholder,
+.form-floating > .form-control:focus::placeholder {
+    text-align: start;
 }
 
 
@@ -306,34 +299,35 @@ p {
    ========================================================= */
 
 .table {
-    margin-bottom: 0;
-
-    color: var(--gf-text);
-
-    vertical-align: middle;
+    color: var(--gf-text-secondary);
 }
 
 .table thead th {
-    padding: 0.85rem 1rem;
-
-    color: #475467;
-
+    color: var(--gf-text-muted);
     background-color: #f9fafb;
 
     border-bottom: 1px solid var(--gf-border);
 
-    font-size: 0.875rem;
-    font-weight: 600;
+    font-size: 0.75rem;
+    font-weight: 650;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
 }
 
 .table tbody td {
-    padding: 1rem;
+    vertical-align: middle;
 
-    border-color: var(--gf-border);
+    border-bottom: 1px solid var(--gf-border);
+
+    font-size: 0.9rem;
 }
 
 .table tbody tr:last-child td {
-    border-bottom: 0;
+    border-bottom: none;
+}
+
+.table tbody tr {
+    transition: background-color 0.15s ease;
 }
 
 .table tbody tr:hover {
@@ -342,24 +336,361 @@ p {
 
 
 /* =========================================================
+   GENERAL CARDS
+   ========================================================= */
+
+.card {
+    background-color: var(--gf-surface);
+
+    border: 1px solid var(--gf-border);
+    border-radius: var(--gf-radius);
+
+    box-shadow: var(--gf-shadow);
+}
+
+.card-header {
+    padding: 1.25rem 1.5rem;
+
+    background-color: transparent;
+
+    border-bottom: 1px solid var(--gf-border);
+}
+
+.card-body {
+    padding: 1.5rem;
+}
+
+
+/* =========================================================
    ALERTS
    ========================================================= */
 
 .alert {
-    border-radius: var(--gf-radius-sm);
-    border-width: 1px;
+    border-radius: var(--gf-radius-small);
+
+    font-size: 0.875rem;
 }
 
 .alert-danger {
-    color: #b42318;
-    background-color: #fef3f2;
-    border-color: #fecdca;
+    color: #991b1b;
+    background-color: #fef2f2;
+    border-color: #fecaca;
 }
 
 .alert-success {
-    color: #067647;
-    background-color: #ecfdf3;
-    border-color: #abefc6;
+    color: #166534;
+    background-color: #f0fdf4;
+    border-color: #bbf7d0;
+}
+
+
+/* =========================================================
+   COURSE SESSION - INDEX
+   ========================================================= */
+
+
+/* ---------------------------------------------------------
+   PAGE HEADER
+   --------------------------------------------------------- */
+
+.page-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+
+    gap: 2rem;
+
+    margin-bottom: 2rem;
+}
+
+.page-label {
+    display: block;
+
+    margin-bottom: 0.45rem;
+
+    color: var(--gf-primary);
+
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+}
+
+.page-title {
+    margin: 0 0 0.4rem;
+
+    font-size: 2rem;
+}
+
+.page-description {
+    max-width: 600px;
+
+    margin: 0;
+
+    color: var(--gf-text-muted);
+}
+
+.create-session-btn {
+    white-space: nowrap;
+}
+
+.button-plus {
+    display: inline-block;
+
+    margin-right: 0.4rem;
+
+    font-size: 1.15rem;
+    line-height: 1;
+}
+
+
+/* ---------------------------------------------------------
+   COURSE CARD
+   --------------------------------------------------------- */
+
+.course-card {
+    overflow: hidden;
+
+    background-color: var(--gf-surface);
+
+    border: 1px solid var(--gf-border);
+    border-radius: var(--gf-radius);
+
+    box-shadow: var(--gf-shadow);
+}
+
+.course-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 1.4rem 1.5rem;
+
+    border-bottom: 1px solid var(--gf-border);
+}
+
+.course-card-header h2 {
+    margin: 0 0 0.15rem;
+
+    font-size: 1.1rem;
+}
+
+.course-card-header p {
+    margin: 0;
+
+    color: var(--gf-text-muted);
+
+    font-size: 0.875rem;
+}
+
+
+/* ---------------------------------------------------------
+   COURSE TABLE
+   --------------------------------------------------------- */
+
+.course-table {
+    margin: 0;
+}
+
+.course-table thead th {
+    padding: 0.8rem 1.5rem;
+}
+
+.course-table tbody td {
+    padding: 1rem 1.5rem;
+}
+
+.course-name {
+    display: flex;
+    align-items: center;
+
+    gap: 0.8rem;
+}
+
+.course-name strong {
+    display: block;
+
+    color: var(--gf-text);
+
+    font-weight: 600;
+}
+
+.course-name span {
+    display: block;
+
+    margin-top: 0.05rem;
+
+    color: var(--gf-text-muted);
+
+    font-size: 0.8rem;
+}
+
+
+/* ---------------------------------------------------------
+   COURSE ICON
+   --------------------------------------------------------- */
+
+.course-icon {
+    width: 40px;
+    height: 40px;
+
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    color: var(--gf-primary);
+    background-color: var(--gf-primary-light);
+
+    border-radius: 9px;
+
+    font-size: 0.95rem;
+    font-weight: 700;
+}
+
+
+/* ---------------------------------------------------------
+   SEMESTER BADGE
+   --------------------------------------------------------- */
+
+.semester-badge {
+    display: inline-block;
+
+    padding: 0.3rem 0.65rem;
+
+    color: #344054;
+    background-color: #f2f4f7;
+
+    border-radius: 999px;
+
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+
+/* ---------------------------------------------------------
+   JOIN CODE
+   --------------------------------------------------------- */
+
+.join-code {
+    display: inline-block;
+
+    padding: 0.35rem 0.65rem;
+
+    color: var(--gf-primary-dark);
+    background-color: var(--gf-primary-light);
+
+    border: 1px solid #dbeafe;
+    border-radius: 7px;
+
+    font-family:
+        "SFMono-Regular",
+        Consolas,
+        "Liberation Mono",
+        monospace;
+
+    font-size: 0.875rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+}
+
+
+/* =========================================================
+   EMPTY STATE
+   ========================================================= */
+
+.empty-state {
+    padding: 4.5rem 2rem;
+
+    text-align: center;
+
+    background-color: var(--gf-surface);
+
+    border: 1px solid var(--gf-border);
+    border-radius: var(--gf-radius);
+
+    box-shadow: var(--gf-shadow);
+}
+
+.empty-state-icon {
+    width: 54px;
+    height: 54px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    margin: 0 auto 1.25rem;
+
+    color: #ffffff;
+    background-color: var(--gf-primary);
+
+    border-radius: 12px;
+
+    font-weight: 700;
+}
+
+.empty-state h2 {
+    margin-bottom: 0.5rem;
+
+    font-size: 1.3rem;
+}
+
+.empty-state p {
+    max-width: 480px;
+
+    margin: 0 auto 1.5rem;
+}
+
+
+/* =========================================================
+   DETAILS PAGE
+   ========================================================= */
+
+.details-header {
+    margin-bottom: 2rem;
+}
+
+.details-header h1 {
+    margin-bottom: 0.5rem;
+}
+
+.details-info {
+    display: flex;
+    flex-wrap: wrap;
+
+    gap: 1rem;
+
+    margin-bottom: 2rem;
+}
+
+.details-info-item {
+    padding: 1rem 1.25rem;
+
+    background-color: var(--gf-surface);
+
+    border: 1px solid var(--gf-border);
+    border-radius: var(--gf-radius);
+
+    box-shadow: var(--gf-shadow);
+}
+
+.details-info-item span {
+    display: block;
+
+    margin-bottom: 0.2rem;
+
+    color: var(--gf-text-muted);
+
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.details-info-item strong {
+    color: var(--gf-text);
+
+    font-size: 0.95rem;
 }
 
 
@@ -367,41 +698,31 @@ p {
    FOOTER
    ========================================================= */
 
-.site-footer {
-    margin-top: auto;
-    padding: 1.5rem 0;
+.footer {
+    position: absolute;
+    bottom: 0;
+
+    width: 100%;
+    min-height: 60px;
+
+    display: flex;
+    align-items: center;
+
+    color: var(--gf-text-muted);
 
     background-color: var(--gf-surface);
 
-    border-top: 1px solid var(--gf-border);
+    border-top: 1px solid var(--gf-border) !important;
+
+    font-size: 0.8rem;
 }
 
-.footer-content {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-
-    gap: 1rem;
-
-    color: var(--gf-text-muted);
-
-    font-size: 0.875rem;
-}
-
-.footer-brand {
-    margin-right: 0.5rem;
-
-    color: var(--gf-text);
-
-    font-weight: 700;
-}
-
-.footer-description {
+.footer a {
     color: var(--gf-text-muted);
 }
 
-.footer-copyright {
-    white-space: nowrap;
+.footer a:hover {
+    color: var(--gf-primary);
 }
 
 
@@ -411,32 +732,36 @@ p {
 
 @media (max-width: 767.98px) {
 
-    .main-content {
-        padding-top: 2rem;
+    main {
+        padding-top: 1.75rem;
     }
 
-    .navbar-collapse {
-        padding-top: 1rem;
-        padding-bottom: 0.5rem;
-    }
-
-    .navbar-nav {
-        align-items: stretch !important;
-    }
-
-    .nav-join-button {
-        display: block;
-        margin-top: 0.5rem;
-        text-align: center;
-    }
-
-    .footer-content {
+    .page-header {
         flex-direction: column;
-        align-items: flex-start;
+        align-items: stretch;
+
+        gap: 1.25rem;
     }
 
-    .footer-description {
-        display: block;
-        margin-top: 0.2rem;
+    .page-title {
+        font-size: 1.7rem;
+    }
+
+    .create-session-btn {
+        align-self: flex-start;
+    }
+
+    .course-card-header {
+        padding: 1.2rem;
+    }
+
+    .course-table thead th,
+    .course-table tbody td {
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }
+
+    .details-info {
+        flex-direction: column;
     }
 }
