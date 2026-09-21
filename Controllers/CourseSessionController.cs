@@ -26,6 +26,31 @@ public class CourseSessionController : Controller
         return View(courseSessions);
     }
 
+    [HttpGet]
+    public IActionResult MyCourses()
+    {
+        var courseMemberId = 
+        HttpContext.Session.GetInt32("CourseMemberId");
+
+        if (courseMemberId == null)
+        {
+            return RedirectToAction(nameof(Join));
+        }
+
+        var currentMember =
+        _context.CourseMembers.Find(courseMemberId.Value);
+
+        if (currentMember == null)
+        {
+            return RedirectToAction(nameof(Join));
+        }
+        var courses = _context.CourseSessions
+        .Where(c => c.Members.Any(m => m.Email == currentMember.Email))
+        .ToList();
+
+        return View(courses);
+    }
+
 
     // --------------------------------------------------
     // CREATE - GET
@@ -139,9 +164,8 @@ public class CourseSessionController : Controller
 
         // Sender eleven til kurssiden
         return RedirectToAction(
-            nameof(Details),
-            new { id = courseSession.Id }
-        );
+            nameof(MyCourses));
+        
     }
 
 

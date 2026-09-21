@@ -6,20 +6,32 @@
     <h1 class="display-4">GroupFlow</h1>
 
     <p class="lead"> 
-        Create or join a course session to get started. 
+        Manage your courses and groups in one place.
     </p>
 
-    <div class="mt-4">
-        <a asp-controller="CourseSession"
-        asp-action="Create"
-        class="btn btn-primary btn-lg mr-2">
-            Create Course Session
-        </a>
+    <div class"mt-4">
+
+       <a asp-controller="CourseSession"
+        asp-action="MyCourses"
+        class="btn btn-primary btn-lg me-2">
+        My Courses
+       </a>
 
         <a asp-controller="CourseSession"
         asp-action="Join"
-        class="btn btn-secondary btn-lg">
-            Join Course Session
+        class="btn btn-outline-primary btn-lg">
+        Join Course
         </a>
+
+    </div>
+
+    <div class="mt-5">
+       <p class="text-muted mb-2">For lecturers</p>
+
+       <a asp-controller="CourseSession"
+       asp-action="Create"
+       class="btn btn-secondary">
+       Create Course Session
+       </a>
     </div>
 </div>

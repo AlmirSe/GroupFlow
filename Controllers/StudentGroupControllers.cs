@@ -15,10 +15,12 @@ public class StudentGroupController : Controller
 
   public IActionResult Index(int courseSessionId)
   {
+    Console.WriteLine($"CURRENT COURSE ID: {courseSessionId}");
     var groups = _context.StudentGroups
     .Include(g => g.Members)
     .Where(g => g.CourseSessionId == courseSessionId)
     .ToList();
+
 
     ViewBag.CourseSessionId = courseSessionId;
     
@@ -160,6 +162,6 @@ public class StudentGroupController : Controller
       _context.SaveChanges();
     }
     return RedirectToAction(nameof(Index),
-      new {courseSessinId = group.CourseSessionId});
+      new {courseSessionId = group.CourseSessionId});
   }
 }
