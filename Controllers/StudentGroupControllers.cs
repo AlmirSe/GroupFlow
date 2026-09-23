@@ -43,3 +43,62 @@ public class StudentGroupController : Controller
 
         return View(groups);
     }
+// --------------------------------------------------
+    // CREATE - GET
+    // Viser skjema for å opprette en ny gruppe
+    // --------------------------------------------------
+    [HttpGet]
+    public IActionResult Create(int courseSessionId)
+    {
+        ViewBag.CourseSessionId = courseSessionId;
+
+        return View();
+    }
+
+
+    // --------------------------------------------------
+    // CREATE - POST
+    // Oppretter en ny studentgruppe
+    // --------------------------------------------------
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public IActionResult Create(StudentGroup studentGroup)
+    {
+        if (!ModelState.IsValid)
+        {
+            ViewBag.CourseSessionId = studentGroup.CourseSessionId;
+
+            return View(studentGroup);
+        }
+
+        _context.StudentGroups.Add(studentGroup);
+        _context.SaveChanges();
+
+        return RedirectToAction(
+            nameof(Index),
+            new
+            {
+                courseSessionId = studentGroup.CourseSessionId
+            }
+        );
+    }
+
+
+    // --------------------------------------------------
+    // EDIT - GET
+    // Henter gruppen som skal redigeres
+    // --------------------------------------------------
+    [HttpGet]
+    public IActionResult Edit(int id)
+    {
+        var studentGroup =
+            _context.StudentGroups.Find(id);
+
+        if (studentGroup == null)
+        {
+            return NotFound();
+        }
+
+        return View(studentGroup);
+    }
+
