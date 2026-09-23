@@ -101,4 +101,129 @@ public class StudentGroupController : Controller
 
         return View(studentGroup);
     }
+// --------------------------------------------------
+    // EDIT - POST
+    // Lagrer endringer på gruppen
+    // --------------------------------------------------
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public IActionResult Edit(StudentGroup studentGroup)
+    {
+        if (!ModelState.IsValid)
+        {
+            return View(studentGroup);
+        }
+
+        _context.StudentGroups.Update(studentGroup);
+        _context.SaveChanges();
+
+        return RedirectToAction(
+            nameof(Index),
+            new
+            {
+                courseSessionId = studentGroup.CourseSessionId
+            }
+        );
+    }
+
+
+    // --------------------------------------------------
+    // DELETE - POST
+    // Sletter en gruppe og medlemmene i gruppen
+    // --------------------------------------------------
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public IActionResult Delete(int id)
+    {
+        var studentGroup = _context.StudentGroups
+            .Include(g => g.Members)
+            .FirstOrDefault(g => g.Id == id);
+
+        if (studentGroup == null)
+        {
+            return NotFound();
+        }
+
+        // Vi trenger CourseSessionId etter at gruppen er slettet,
+        // slik at brukeren kan sendes tilbake til riktig kurs.
+        int courseSessionId =
+            studentGroup.CourseSessionId;
+
+        // Slett gruppemedlemmene først.
+        if (studentGroup.Members != null &&
+            studentGroup.Members.Any())
+        {
+            _context.GroupMembers.RemoveRange(
+                studentGroup.Members
+            );
+        }
+
+        // Slett selve gruppen.
+        _context.StudentGroups.Remove(
+            studentGroup
+        );
+
+        _context.SaveChanges();
+
+        return RedirectToAction(
+            nameof(Index),
+            new
+            {
+                courseSessionId = courseSessionId
+            }
+        );
+    }
+
+
+    // --------------------------------------------------
+    // JOIN GROUP - POST
+    // Legger innlogget/studenten som medlem i gruppen
+    // --------------------------------------------------
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public IActionResult JoinGroup(int groupId)
+    {
+        var courseMemberId =
+            HttpContext.Session.GetInt32("CourseMemberId");
+
+        if (courseMemberId == null)
+        {
+            return RedirectToAction(
+                "Join",
+                "CourseSession"
+            );
+        }
+
+        var courseMember =
+            _context.CourseMembers.Find(
+                courseMemberId.Value
+            );
+
+        var group =
+            _context.StudentGroups.Find(groupId);
+
+        if (courseMember == null ||
+            group == null)
+        {
+            return NotFound();
+        }
+
+        var alreadyInGroup =
+            _context.GroupMembers.Any(m =>
+                m.StudentGroupId == groupId &&
+                m.Email.ToLower() ==
+                courseMember.Email.ToLower()
+            );
+
+        if (alreadyInGroup)
+        {
+            return RedirectToAction(
+                nameof(Index),
+                new
+                {
+                    courseSessionId =
+                        group.CourseSessionId
+                }
+            );
+        }
 
