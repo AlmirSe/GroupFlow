@@ -226,4 +226,83 @@ public class StudentGroupController : Controller
                 }
             );
         }
+ var groupMember = new GroupMember
+        {
+            Name = courseMember.Name,
+            Email = courseMember.Email,
+            StudentGroupId = group.Id
+        };
 
+        _context.GroupMembers.Add(groupMember);
+        _context.SaveChanges();
+
+        return RedirectToAction(
+            nameof(Index),
+            new
+            {
+                courseSessionId =
+                    group.CourseSessionId
+            }
+        );
+    }
+
+
+    // --------------------------------------------------
+    // LEAVE GROUP - POST
+    // Fjerner studenten fra gruppen
+    // --------------------------------------------------
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public IActionResult LeaveGroup(int groupId)
+    {
+        var courseMemberId =
+            HttpContext.Session.GetInt32("CourseMemberId");
+
+        if (courseMemberId == null)
+        {
+            return RedirectToAction(
+                "Join",
+                "CourseSession"
+            );
+        }
+
+        var courseMember =
+            _context.CourseMembers.Find(
+                courseMemberId.Value
+            );
+
+        var group =
+            _context.StudentGroups.Find(groupId);
+
+        if (courseMember == null ||
+            group == null)
+        {
+            return NotFound();
+        }
+
+        var groupMember =
+            _context.GroupMembers.FirstOrDefault(m =>
+                m.StudentGroupId == groupId &&
+                m.Email.ToLower() ==
+                courseMember.Email.ToLower()
+            );
+
+        if (groupMember != null)
+        {
+            _context.GroupMembers.Remove(
+                groupMember
+            );
+
+            _context.SaveChanges();
+        }
+
+        return RedirectToAction(
+            nameof(Index),
+            new
+            {
+                courseSessionId =
+                    group.CourseSessionId
+            }
+        );
+    }
+}
