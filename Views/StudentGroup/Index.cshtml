@@ -6,66 +6,44 @@
 
 <h1>Groups</h1>
 
-<p> 
-  <a class="btn btn-primary"
-  asp-action = "Create"
-  asp-route-courseSessionId=@ViewBag.CourseSessionId>
-    Create New Group
-</a>
+<p>
+    <a class="btn btn-primary"
+       asp-action="Create"
+       asp-route-courseSessionId="@ViewBag.CourseSessionId">
+        Create New Group
+    </a>
 </p>
 
 <table class="table">
     <thead>
         <tr>
-            <th> Group Name </th>
-            <th> Project Topic</th>
+            <th>Group Name</th>
+            <th>Project Topic</th>
             <th>Members</th>
             <th>Actions</th>
-
         </tr>
     </thead>
 
     <tbody>
-      @foreach (var group in Model)
-      {
-          <tr>
-              <td>@group.GroupName</td>
-              <td>@group.ProjectTopic</td>
-              <td>@group.Members.Count()</td>
-              <td>
-                @{
-                    string? currentEmail = ViewBag.CurrentMemberEmail;
+        @foreach (var group in Model)
+        {
+            <tr>
+                <td>@group.GroupName</td>
 
-                    bool isMember = currentEmail != null &&
-                    group.Members.Any(m => 
-                    m.Email.Equals(currentEmail, StringComparison.OrdinalIgnoreCase));
-                }
+                <td>@group.ProjectTopic</td>
 
-                @if (isMember)
-                {
-                        <form asp-action="LeaveGroup" method="post" class="d-inline">
-                            <input type="hidden" name="groupId" value="@group.Id" />
-                            <button type="submit" class="btn btn-danger btn-sm">
-                                Leave Group
-                            </button>
-                        </form>
+                <td>@group.Members.Count()</td>
+
+                <td>
+                    @{
+                        string? currentEmail = ViewBag.CurrentMemberEmail;
+
+                        bool isMember =
+                            currentEmail != null &&
+                            group.Members.Any(m =>
+                                m.Email.Equals(
+                                    currentEmail,
+                                    StringComparison.OrdinalIgnoreCase
+                                )
+                            );
                     }
-                    else
-                    {
-                        <form asp-action="JoinGroup" method="post" class="d-inline">
-                            <input type="hidden" name="groupId" value="@group.Id" />
-                            <button type="submit" class="btn btn-success btn-sm">
-                                Join Group
-                            </button>
-                        </form>
-                    }
-                    <a asp-action = "Edit"
-                  asp-route-id="@group.Id"
-                  class = "btn btn-sm btn-primary">
-                  Edit
-                  </a>
-              </td>
-          </tr>
-      }
-    </tbody>
-</table>
