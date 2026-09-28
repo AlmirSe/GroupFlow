@@ -8,20 +8,25 @@ namespace GroupFlow.Controllers;
 public class StudentGroupController : Controller
 {
     private readonly GroupFlowDbContext _context;
+    private readonly ILogger<StudentGroupController> _logger;
 
-    public StudentGroupController(GroupFlowDbContext context)
+    public StudentGroupController(
+        GroupFlowDbContext context,
+        ILogger<StudentGroupController> logger)
     {
         _context = context;
+        _logger = logger;
     }
-
 
     // --------------------------------------------------
     // INDEX
-    // Viser alle grupper for et bestemt kurs
+    // Displays all groups for a specific course
     // --------------------------------------------------
     public IActionResult Index(int courseSessionId)
     {
-        Console.WriteLine($"CURRENT COURSE ID: {courseSessionId}");
+        _logger.LogInformation(
+            "Loading student groups for course {CourseSessionId}",
+            courseSessionId);
 
         var groups = _context.StudentGroups
             .Include(g => g.Members)
@@ -43,9 +48,10 @@ public class StudentGroupController : Controller
 
         return View(groups);
     }
-// --------------------------------------------------
+
+    // --------------------------------------------------
     // CREATE - GET
-    // Viser skjema for å opprette en ny gruppe
+    // Displays the form for creating a student group
     // --------------------------------------------------
     [HttpGet]
     public IActionResult Create(int courseSessionId)
@@ -55,10 +61,9 @@ public class StudentGroupController : Controller
         return View();
     }
 
-
     // --------------------------------------------------
     // CREATE - POST
-    // Oppretter en ny studentgruppe
+    // Creates a new student group
     // --------------------------------------------------
     [HttpPost]
     [ValidateAntiForgeryToken]
@@ -66,27 +71,52 @@ public class StudentGroupController : Controller
     {
         if (!ModelState.IsValid)
         {
-            ViewBag.CourseSessionId = studentGroup.CourseSessionId;
+            ViewBag.CourseSessionId =
+                studentGroup.CourseSessionId;
+
+            _logger.LogWarning(
+                "Invalid data when creating a student group.");
 
             return View(studentGroup);
         }
 
-        _context.StudentGroups.Add(studentGroup);
-        _context.SaveChanges();
+        try
+        {
+            _context.StudentGroups.Add(studentGroup);
+            _context.SaveChanges();
 
-        return RedirectToAction(
-            nameof(Index),
-            new
-            {
-                courseSessionId = studentGroup.CourseSessionId
-            }
-        );
+            _logger.LogInformation(
+                "Student group {GroupId} was created.",
+                studentGroup.Id);
+
+            return RedirectToAction(
+                nameof(Index),
+                new
+                {
+                    courseSessionId =
+                        studentGroup.CourseSessionId
+                });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(
+                ex,
+                "An error occurred while creating a student group.");
+
+            ModelState.AddModelError(
+                "",
+                "Unable to create the group. Please try again.");
+
+            ViewBag.CourseSessionId =
+                studentGroup.CourseSessionId;
+
+            return View(studentGroup);
+        }
     }
-
 
     // --------------------------------------------------
     // EDIT - GET
-    // Henter gruppen som skal redigeres
+    // Retrieves the group that will be edited
     // --------------------------------------------------
     [HttpGet]
     public IActionResult Edit(int id)
@@ -96,14 +126,19 @@ public class StudentGroupController : Controller
 
         if (studentGroup == null)
         {
+            _logger.LogWarning(
+                "Student group {GroupId} was not found.",
+                id);
+
             return NotFound();
         }
 
         return View(studentGroup);
     }
-// --------------------------------------------------
+
+    // --------------------------------------------------
     // EDIT - POST
-    // Lagrer endringer på gruppen
+    // Saves changes to a student group
     // --------------------------------------------------
     [HttpPost]
     [ValidateAntiForgeryToken]
@@ -114,22 +149,41 @@ public class StudentGroupController : Controller
             return View(studentGroup);
         }
 
-        _context.StudentGroups.Update(studentGroup);
-        _context.SaveChanges();
+        try
+        {
+            _context.StudentGroups.Update(studentGroup);
+            _context.SaveChanges();
 
-        return RedirectToAction(
-            nameof(Index),
-            new
-            {
-                courseSessionId = studentGroup.CourseSessionId
-            }
-        );
+            _logger.LogInformation(
+                "Student group {GroupId} was updated.",
+                studentGroup.Id);
+
+            return RedirectToAction(
+                nameof(Index),
+                new
+                {
+                    courseSessionId =
+                        studentGroup.CourseSessionId
+                });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(
+                ex,
+                "An error occurred while updating student group {GroupId}.",
+                studentGroup.Id);
+
+            ModelState.AddModelError(
+                "",
+                "Unable to update the group. Please try again.");
+
+            return View(studentGroup);
+        }
     }
-
 
     // --------------------------------------------------
     // DELETE - POST
-    // Sletter en gruppe og medlemmene i gruppen
+    // Deletes a group and its members
     // --------------------------------------------------
     [HttpPost]
     [ValidateAntiForgeryToken]
@@ -141,43 +195,58 @@ public class StudentGroupController : Controller
 
         if (studentGroup == null)
         {
+            _logger.LogWarning(
+                "Student group {GroupId} was not found for deletion.",
+                id);
+
             return NotFound();
         }
 
-        // Vi trenger CourseSessionId etter at gruppen er slettet,
-        // slik at brukeren kan sendes tilbake til riktig kurs.
         int courseSessionId =
             studentGroup.CourseSessionId;
 
-        // Slett gruppemedlemmene først.
-        if (studentGroup.Members != null &&
-            studentGroup.Members.Any())
+        try
         {
-            _context.GroupMembers.RemoveRange(
-                studentGroup.Members
-            );
-        }
-
-        // Slett selve gruppen.
-        _context.StudentGroups.Remove(
-            studentGroup
-        );
-
-        _context.SaveChanges();
-
-        return RedirectToAction(
-            nameof(Index),
-            new
+            if (studentGroup.Members != null &&
+                studentGroup.Members.Any())
             {
-                courseSessionId = courseSessionId
+                _context.GroupMembers.RemoveRange(
+                    studentGroup.Members);
             }
-        );
-    }
 
+            _context.StudentGroups.Remove(studentGroup);
+            _context.SaveChanges();
+
+            _logger.LogInformation(
+                "Student group {GroupId} was deleted.",
+                id);
+
+            return RedirectToAction(
+                nameof(Index),
+                new
+                {
+                    courseSessionId = courseSessionId
+                });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(
+                ex,
+                "An error occurred while deleting student group {GroupId}.",
+                id);
+
+            return RedirectToAction(
+                nameof(Index),
+                new
+                {
+                    courseSessionId = courseSessionId
+                });
+        }
+    }
 
     // --------------------------------------------------
     // JOIN GROUP - POST
-    // Legger innlogget/studenten som medlem i gruppen
+    // Adds the current student to a group
     // --------------------------------------------------
     [HttpPost]
     [ValidateAntiForgeryToken]
@@ -190,14 +259,12 @@ public class StudentGroupController : Controller
         {
             return RedirectToAction(
                 "Join",
-                "CourseSession"
-            );
+                "CourseSession");
         }
 
         var courseMember =
             _context.CourseMembers.Find(
-                courseMemberId.Value
-            );
+                courseMemberId.Value);
 
         var group =
             _context.StudentGroups.Find(groupId);
@@ -205,6 +272,10 @@ public class StudentGroupController : Controller
         if (courseMember == null ||
             group == null)
         {
+            _logger.LogWarning(
+                "Unable to join student group {GroupId}. Member or group was not found.",
+                groupId);
+
             return NotFound();
         }
 
@@ -212,8 +283,7 @@ public class StudentGroupController : Controller
             _context.GroupMembers.Any(m =>
                 m.StudentGroupId == groupId &&
                 m.Email.ToLower() ==
-                courseMember.Email.ToLower()
-            );
+                courseMember.Email.ToLower());
 
         if (alreadyInGroup)
         {
@@ -223,10 +293,10 @@ public class StudentGroupController : Controller
                 {
                     courseSessionId =
                         group.CourseSessionId
-                }
-            );
+                });
         }
- var groupMember = new GroupMember
+
+        var groupMember = new GroupMember
         {
             Name = courseMember.Name,
             Email = courseMember.Email,
@@ -236,20 +306,22 @@ public class StudentGroupController : Controller
         _context.GroupMembers.Add(groupMember);
         _context.SaveChanges();
 
+        _logger.LogInformation(
+            "A course member joined student group {GroupId}.",
+            groupId);
+
         return RedirectToAction(
             nameof(Index),
             new
             {
                 courseSessionId =
                     group.CourseSessionId
-            }
-        );
+            });
     }
-
 
     // --------------------------------------------------
     // LEAVE GROUP - POST
-    // Fjerner studenten fra gruppen
+    // Removes the current student from a group
     // --------------------------------------------------
     [HttpPost]
     [ValidateAntiForgeryToken]
@@ -262,14 +334,12 @@ public class StudentGroupController : Controller
         {
             return RedirectToAction(
                 "Join",
-                "CourseSession"
-            );
+                "CourseSession");
         }
 
         var courseMember =
             _context.CourseMembers.Find(
-                courseMemberId.Value
-            );
+                courseMemberId.Value);
 
         var group =
             _context.StudentGroups.Find(groupId);
@@ -277,6 +347,10 @@ public class StudentGroupController : Controller
         if (courseMember == null ||
             group == null)
         {
+            _logger.LogWarning(
+                "Unable to leave student group {GroupId}. Member or group was not found.",
+                groupId);
+
             return NotFound();
         }
 
@@ -284,16 +358,16 @@ public class StudentGroupController : Controller
             _context.GroupMembers.FirstOrDefault(m =>
                 m.StudentGroupId == groupId &&
                 m.Email.ToLower() ==
-                courseMember.Email.ToLower()
-            );
+                courseMember.Email.ToLower());
 
         if (groupMember != null)
         {
-            _context.GroupMembers.Remove(
-                groupMember
-            );
-
+            _context.GroupMembers.Remove(groupMember);
             _context.SaveChanges();
+
+            _logger.LogInformation(
+                "A course member left student group {GroupId}.",
+                groupId);
         }
 
         return RedirectToAction(
@@ -302,7 +376,6 @@ public class StudentGroupController : Controller
             {
                 courseSessionId =
                     group.CourseSessionId
-            }
-        );
+            });
     }
 }
