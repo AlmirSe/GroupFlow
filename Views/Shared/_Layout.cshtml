@@ -54,21 +54,62 @@
                             </a>
                         </li>
 
-                        <li class="nav-item">
-                            <a class="nav-link"
-                               asp-controller="CourseSession"
-                               asp-action="Index">
-                                Courses
-                            </a>
-                        </li>
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link"
+                                   asp-controller="CourseSession"
+                                   asp-action="Index">
+                                    Courses
+                                </a>
+                            </li>
 
-                        <li class="nav-item ms-md-2">
-                            <a class="btn btn-outline-primary nav-join-button"
-                               asp-controller="CourseSession"
-                               asp-action="Join">
-                                Join Course
-                            </a>
-                        </li>
+                            <li class="nav-item">
+                                <a class="nav-link"
+                                   asp-controller="CourseSession"
+                                   asp-action="Join">
+                                    Join Course
+                                </a>
+                            </li>
+
+                            <li class="nav-item ms-md-3">
+                                <span class="navbar-text">
+                                    @User.Identity.Name
+                                </span>
+                            </li>
+
+                            <li class="nav-item ms-md-2">
+                                <form asp-controller="Account"
+                                      asp-action="Logout"
+                                      method="post">
+
+                                    @Html.AntiForgeryToken()
+
+                                    <button type="submit"
+                                            class="btn btn-outline-danger">
+                                        Logout
+                                    </button>
+                                </form>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item ms-md-2">
+                                <a class="nav-link"
+                                   asp-controller="Account"
+                                   asp-action="Login">
+                                    Login
+                                </a>
+                            </li>
+
+                            <li class="nav-item ms-md-2">
+                                <a class="btn btn-primary"
+                                   asp-controller="Account"
+                                   asp-action="Register">
+                                    Register
+                                </a>
+                            </li>
+                        }
 
                     </ul>
 
