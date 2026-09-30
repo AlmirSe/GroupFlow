@@ -242,4 +242,29 @@ public class CourseSessionController : Controller
 
         return RedirectToAction(nameof(Index));
     }
+
+
+    // --------------------------------------------------
+    // DELETE - POST
+    // Sletter et kurs
+    // --------------------------------------------------
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public IActionResult Delete(int id)
+    {
+        var courseSession = _context.CourseSessions
+            .Include(c => c.Members)
+            .Include(c => c.Groups)
+            .FirstOrDefault(c => c.Id == id);
+
+        if (courseSession == null)
+        {
+            return NotFound();
+        }
+
+        _context.CourseSessions.Remove(courseSession);
+        _context.SaveChanges();
+
+        return RedirectToAction(nameof(Index));
+    }
 }
