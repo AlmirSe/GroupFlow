@@ -11,4 +11,9 @@ public class StudentGroupIndexViewModel
     public int? CurrentCourseMemberId { get; set; }
 
     public string? CurrentMemberEmail { get; set; }
+
+    // Search/filter parameters
+    public string? GroupNameSearch { get; set; }
+
+    public string? ProjectTopicSearch { get; set; }
 }
