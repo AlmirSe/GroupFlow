@@ -2,18 +2,22 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using GroupFlow.Data;
 using GroupFlow.Models;
+using GroupFlow.Repositories;
 
 namespace GroupFlow.Controllers;
 
 public class StudentGroupController : Controller
 {
+    private readonly IStudentGroupRepository _repository;
     private readonly GroupFlowDbContext _context;
     private readonly ILogger<StudentGroupController> _logger;
 
     public StudentGroupController(
+        IStudentGroupRepository repository,
         GroupFlowDbContext context,
         ILogger<StudentGroupController> logger)
     {
+        _repository = repository;
         _context = context;
         _logger = logger;
     }
@@ -22,17 +26,14 @@ public class StudentGroupController : Controller
     // INDEX
     // Displays all groups for a specific course
     // --------------------------------------------------
-    public IActionResult Index(int courseSessionId)
+    public async Task<IActionResult> Index(int courseSessionId)
     {
         _logger.LogInformation(
             "Loading student groups for course {CourseSessionId}",
             courseSessionId);
 
-        var groups = _context.StudentGroups
-            .Include(g => g.Members)
-            .Include(g => g.GroupMemberships)
-            .Where(g => g.CourseSessionId == courseSessionId)
-            .ToList();
+        var groups =
+            await _repository.GetByCourseAsync(courseSessionId);
 
         ViewBag.CourseSessionId = courseSessionId;
 
@@ -42,7 +43,8 @@ public class StudentGroupController : Controller
         if (courseMemberId != null)
         {
             var currentMember =
-                _context.CourseMembers.Find(courseMemberId.Value);
+                await _context.CourseMembers.FindAsync(
+                    courseMemberId.Value);
 
             ViewBag.CurrentMemberEmail = currentMember?.Email;
             ViewBag.CurrentCourseMemberId = courseMemberId.Value;
@@ -53,23 +55,21 @@ public class StudentGroupController : Controller
 
     // --------------------------------------------------
     // CREATE - GET
-    // Displays the form for creating a student group
     // --------------------------------------------------
     [HttpGet]
     public IActionResult Create(int courseSessionId)
     {
         ViewBag.CourseSessionId = courseSessionId;
-
         return View();
     }
 
     // --------------------------------------------------
     // CREATE - POST
-    // Creates a new student group
     // --------------------------------------------------
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public IActionResult Create(StudentGroup studentGroup)
+    public async Task<IActionResult> Create(
+        StudentGroup studentGroup)
     {
         if (!ModelState.IsValid)
         {
@@ -84,8 +84,7 @@ public class StudentGroupController : Controller
 
         try
         {
-            _context.StudentGroups.Add(studentGroup);
-            _context.SaveChanges();
+            await _repository.AddAsync(studentGroup);
 
             _logger.LogInformation(
                 "Student group {GroupId} was created.",
@@ -118,13 +117,12 @@ public class StudentGroupController : Controller
 
     // --------------------------------------------------
     // EDIT - GET
-    // Retrieves the group that will be edited
     // --------------------------------------------------
     [HttpGet]
-    public IActionResult Edit(int id)
+    public async Task<IActionResult> Edit(int id)
     {
         var studentGroup =
-            _context.StudentGroups.Find(id);
+            await _repository.GetByIdAsync(id);
 
         if (studentGroup == null)
         {
@@ -140,11 +138,11 @@ public class StudentGroupController : Controller
 
     // --------------------------------------------------
     // EDIT - POST
-    // Saves changes to a student group
     // --------------------------------------------------
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public IActionResult Edit(StudentGroup studentGroup)
+    public async Task<IActionResult> Edit(
+        StudentGroup studentGroup)
     {
         if (!ModelState.IsValid)
         {
@@ -153,8 +151,7 @@ public class StudentGroupController : Controller
 
         try
         {
-            _context.StudentGroups.Update(studentGroup);
-            _context.SaveChanges();
+            await _repository.UpdateAsync(studentGroup);
 
             _logger.LogInformation(
                 "Student group {GroupId} was updated.",
@@ -185,16 +182,13 @@ public class StudentGroupController : Controller
 
     // --------------------------------------------------
     // DELETE - POST
-    // Deletes a group and its memberships
     // --------------------------------------------------
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public IActionResult Delete(int id)
+    public async Task<IActionResult> Delete(int id)
     {
-        var studentGroup = _context.StudentGroups
-            .Include(g => g.Members)
-            .Include(g => g.GroupMemberships)
-            .FirstOrDefault(g => g.Id == id);
+        var studentGroup =
+            await _repository.GetWithRelationsAsync(id);
 
         if (studentGroup == null)
         {
@@ -205,36 +199,16 @@ public class StudentGroupController : Controller
             return NotFound();
         }
 
-        int courseSessionId =
+        var courseSessionId =
             studentGroup.CourseSessionId;
 
         try
         {
-            if (studentGroup.GroupMemberships.Any())
-            {
-                _context.GroupMemberships.RemoveRange(
-                    studentGroup.GroupMemberships);
-            }
-
-            if (studentGroup.Members.Any())
-            {
-                _context.GroupMembers.RemoveRange(
-                    studentGroup.Members);
-            }
-
-            _context.StudentGroups.Remove(studentGroup);
-            _context.SaveChanges();
+            await _repository.DeleteAsync(studentGroup);
 
             _logger.LogInformation(
                 "Student group {GroupId} was deleted.",
                 id);
-
-            return RedirectToAction(
-                nameof(Index),
-                new
-                {
-                    courseSessionId = courseSessionId
-                });
         }
         catch (Exception ex)
         {
@@ -242,23 +216,19 @@ public class StudentGroupController : Controller
                 ex,
                 "An error occurred while deleting student group {GroupId}.",
                 id);
-
-            return RedirectToAction(
-                nameof(Index),
-                new
-                {
-                    courseSessionId = courseSessionId
-                });
         }
+
+        return RedirectToAction(
+            nameof(Index),
+            new { courseSessionId });
     }
 
     // --------------------------------------------------
     // JOIN GROUP - POST
-    // Adds the current course member to a student group
     // --------------------------------------------------
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public IActionResult JoinGroup(int groupId)
+    public async Task<IActionResult> JoinGroup(int groupId)
     {
         var courseMemberId =
             HttpContext.Session.GetInt32("CourseMemberId");
@@ -271,10 +241,11 @@ public class StudentGroupController : Controller
         }
 
         var courseMember =
-            _context.CourseMembers.Find(courseMemberId.Value);
+            await _context.CourseMembers.FindAsync(
+                courseMemberId.Value);
 
         var group =
-            _context.StudentGroups.Find(groupId);
+            await _repository.GetByIdAsync(groupId);
 
         if (courseMember == null || group == null)
         {
@@ -285,8 +256,11 @@ public class StudentGroupController : Controller
             return NotFound();
         }
 
-        // A student can only join a group in the same course.
-        if (courseMember.CourseSessionId != group.CourseSessionId)
+        // Domain rule:
+        // A student can only join a group belonging
+        // to the same course.
+        if (courseMember.CourseSessionId !=
+            group.CourseSessionId)
         {
             _logger.LogWarning(
                 "Course member {CourseMemberId} tried to join a group from another course.",
@@ -296,9 +270,9 @@ public class StudentGroupController : Controller
         }
 
         var alreadyInGroup =
-            _context.GroupMemberships.Any(m =>
-                m.CourseMemberId == courseMember.Id &&
-                m.StudentGroupId == group.Id);
+            await _repository.MembershipExistsAsync(
+                courseMember.Id,
+                group.Id);
 
         if (!alreadyInGroup)
         {
@@ -308,8 +282,8 @@ public class StudentGroupController : Controller
                 StudentGroupId = group.Id
             };
 
-            _context.GroupMemberships.Add(membership);
-            _context.SaveChanges();
+            await _repository.AddMembershipAsync(
+                membership);
 
             _logger.LogInformation(
                 "Course member {CourseMemberId} joined student group {GroupId}.",
@@ -327,11 +301,10 @@ public class StudentGroupController : Controller
 
     // --------------------------------------------------
     // LEAVE GROUP - POST
-    // Removes the current course member from a group
     // --------------------------------------------------
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public IActionResult LeaveGroup(int groupId)
+    public async Task<IActionResult> LeaveGroup(int groupId)
     {
         var courseMemberId =
             HttpContext.Session.GetInt32("CourseMemberId");
@@ -344,7 +317,7 @@ public class StudentGroupController : Controller
         }
 
         var group =
-            _context.StudentGroups.Find(groupId);
+            await _repository.GetByIdAsync(groupId);
 
         if (group == null)
         {
@@ -356,14 +329,14 @@ public class StudentGroupController : Controller
         }
 
         var membership =
-            _context.GroupMemberships.FirstOrDefault(m =>
-                m.CourseMemberId == courseMemberId.Value &&
-                m.StudentGroupId == group.Id);
+            await _repository.GetMembershipAsync(
+                courseMemberId.Value,
+                group.Id);
 
         if (membership != null)
         {
-            _context.GroupMemberships.Remove(membership);
-            _context.SaveChanges();
+            await _repository.RemoveMembershipAsync(
+                membership);
 
             _logger.LogInformation(
                 "Course member {CourseMemberId} left student group {GroupId}.",
