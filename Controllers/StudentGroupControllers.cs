@@ -1,5 +1,4 @@
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using GroupFlow.Data;
 using GroupFlow.Models;
 using GroupFlow.Repositories;
@@ -25,16 +24,22 @@ public class StudentGroupController : Controller
 
     // --------------------------------------------------
     // INDEX
-    // Displays all groups for a specific course
+    // Displays groups and supports multi-parameter search
     // --------------------------------------------------
-    public async Task<IActionResult> Index(int courseSessionId)
+    public async Task<IActionResult> Index(
+        int courseSessionId,
+        string? groupNameSearch,
+        string? projectTopicSearch)
     {
         _logger.LogInformation(
             "Loading student groups for course {CourseSessionId}",
             courseSessionId);
 
         var groups =
-            await _repository.GetByCourseAsync(courseSessionId);
+            await _repository.GetByCourseAsync(
+                courseSessionId,
+                groupNameSearch,
+                projectTopicSearch);
 
         var courseMemberId =
             HttpContext.Session.GetInt32("CourseMemberId");
@@ -55,7 +60,9 @@ public class StudentGroupController : Controller
             CourseSessionId = courseSessionId,
             Groups = groups,
             CurrentCourseMemberId = courseMemberId,
-            CurrentMemberEmail = currentMemberEmail
+            CurrentMemberEmail = currentMemberEmail,
+            GroupNameSearch = groupNameSearch,
+            ProjectTopicSearch = projectTopicSearch
         };
 
         return View(viewModel);
