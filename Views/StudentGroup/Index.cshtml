@@ -28,10 +28,73 @@
         </div>
     }
 
+    <!-- SEARCH AND FILTER -->
+    <div class="card mb-4">
+        <div class="card-body">
+
+            <h5 class="card-title">Search Groups</h5>
+
+            <form asp-action="Index"
+                  method="get">
+
+                <input type="hidden"
+                       name="courseSessionId"
+                       value="@Model.CourseSessionId" />
+
+                <div class="row">
+
+                    <div class="col-md-5 mb-3">
+                        <label class="form-label">
+                            Group Name
+                        </label>
+
+                        <input type="text"
+                               name="groupNameSearch"
+                               value="@Model.GroupNameSearch"
+                               class="form-control"
+                               placeholder="Search by group name..." />
+                    </div>
+
+                    <div class="col-md-5 mb-3">
+                        <label class="form-label">
+                            Project Topic
+                        </label>
+
+                        <input type="text"
+                               name="projectTopicSearch"
+                               value="@Model.ProjectTopicSearch"
+                               class="form-control"
+                               placeholder="Search by project topic..." />
+                    </div>
+
+                    <div class="col-md-2 mb-3 d-flex align-items-end">
+                        <div>
+                            <button type="submit"
+                                    class="btn btn-primary">
+                                Search
+                            </button>
+
+                            <a asp-action="Index"
+                               asp-route-courseSessionId="@Model.CourseSessionId"
+                               class="btn btn-secondary">
+                                Clear
+                            </a>
+                        </div>
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
     @if (Model.Groups.Any())
     {
         <div class="table-responsive">
+
             <table class="table table-striped align-middle">
+
                 <thead>
                     <tr>
                         <th>Group Name</th>
@@ -42,11 +105,15 @@
                 </thead>
 
                 <tbody>
+
                     @foreach (var group in Model.Groups)
                     {
                         <tr>
+
                             <td>
-                                <strong>@group.GroupName</strong>
+                                <strong>
+                                    @group.GroupName
+                                </strong>
                             </td>
 
                             <td>
@@ -84,6 +151,7 @@
                                                     class="btn btn-danger btn-sm">
                                                 Leave Group
                                             </button>
+
                                         </form>
                                     }
                                     else
@@ -102,6 +170,7 @@
                                                     class="btn btn-success btn-sm">
                                                 Join Group
                                             </button>
+
                                         </form>
                                     }
                                 }
@@ -133,28 +202,36 @@
                                             class="btn btn-outline-danger btn-sm">
                                         Delete
                                     </button>
+
                                 </form>
 
                             </td>
+
                         </tr>
                     }
+
                 </tbody>
+
             </table>
+
         </div>
     }
     else
     {
         <div class="alert alert-info">
-            <h4>No groups yet</h4>
+
+            <h4>No groups found</h4>
+
             <p class="mb-2">
-                There are no student groups for this course yet.
+                No student groups match your search.
             </p>
 
-            <a class="btn btn-primary"
-               asp-action="Create"
-               asp-route-courseSessionId="@Model.CourseSessionId">
-                Create the First Group
+            <a asp-action="Index"
+               asp-route-courseSessionId="@Model.CourseSessionId"
+               class="btn btn-secondary">
+                Clear Search
             </a>
+
         </div>
     }
 
