@@ -13,20 +13,48 @@ public class StudentGroupRepository : IStudentGroupRepository
         _context = context;
     }
 
-    public async Task<List<StudentGroup>> GetByCourseAsync(int courseSessionId)
+    // --------------------------------------------------
+    // GET GROUPS + SEARCH/FILTER
+    // --------------------------------------------------
+    public async Task<List<StudentGroup>> GetByCourseAsync(
+        int courseSessionId,
+        string? groupNameSearch,
+        string? projectTopicSearch)
     {
-        return await _context.StudentGroups
+        var query = _context.StudentGroups
             .Include(g => g.Members)
             .Include(g => g.GroupMemberships)
             .Where(g => g.CourseSessionId == courseSessionId)
-            .ToListAsync();
+            .AsQueryable();
+
+        // Filter by group name
+        if (!string.IsNullOrWhiteSpace(groupNameSearch))
+        {
+            query = query.Where(g =>
+                g.GroupName.Contains(groupNameSearch));
+        }
+
+        // Filter by project topic
+        if (!string.IsNullOrWhiteSpace(projectTopicSearch))
+        {
+            query = query.Where(g =>
+                g.ProjectTopic.Contains(projectTopicSearch));
+        }
+
+        return await query.ToListAsync();
     }
 
+    // --------------------------------------------------
+    // GET GROUP BY ID
+    // --------------------------------------------------
     public async Task<StudentGroup?> GetByIdAsync(int id)
     {
         return await _context.StudentGroups.FindAsync(id);
     }
 
+    // --------------------------------------------------
+    // GET GROUP WITH RELATIONS
+    // --------------------------------------------------
     public async Task<StudentGroup?> GetWithRelationsAsync(int id)
     {
         return await _context.StudentGroups
@@ -35,18 +63,27 @@ public class StudentGroupRepository : IStudentGroupRepository
             .FirstOrDefaultAsync(g => g.Id == id);
     }
 
+    // --------------------------------------------------
+    // CREATE
+    // --------------------------------------------------
     public async Task AddAsync(StudentGroup studentGroup)
     {
         _context.StudentGroups.Add(studentGroup);
         await _context.SaveChangesAsync();
     }
 
+    // --------------------------------------------------
+    // UPDATE
+    // --------------------------------------------------
     public async Task UpdateAsync(StudentGroup studentGroup)
     {
         _context.StudentGroups.Update(studentGroup);
         await _context.SaveChangesAsync();
     }
 
+    // --------------------------------------------------
+    // DELETE
+    // --------------------------------------------------
     public async Task DeleteAsync(StudentGroup studentGroup)
     {
         if (studentGroup.GroupMemberships.Any())
@@ -62,9 +99,13 @@ public class StudentGroupRepository : IStudentGroupRepository
         }
 
         _context.StudentGroups.Remove(studentGroup);
+
         await _context.SaveChangesAsync();
     }
 
+    // --------------------------------------------------
+    // CHECK MEMBERSHIP
+    // --------------------------------------------------
     public async Task<bool> MembershipExistsAsync(
         int courseMemberId,
         int studentGroupId)
@@ -74,6 +115,9 @@ public class StudentGroupRepository : IStudentGroupRepository
             m.StudentGroupId == studentGroupId);
     }
 
+    // --------------------------------------------------
+    // GET MEMBERSHIP
+    // --------------------------------------------------
     public async Task<GroupMembership?> GetMembershipAsync(
         int courseMemberId,
         int studentGroupId)
@@ -84,15 +128,25 @@ public class StudentGroupRepository : IStudentGroupRepository
                 m.StudentGroupId == studentGroupId);
     }
 
-    public async Task AddMembershipAsync(GroupMembership membership)
+    // --------------------------------------------------
+    // ADD MEMBERSHIP
+    // --------------------------------------------------
+    public async Task AddMembershipAsync(
+        GroupMembership membership)
     {
         _context.GroupMemberships.Add(membership);
+
         await _context.SaveChangesAsync();
     }
 
-    public async Task RemoveMembershipAsync(GroupMembership membership)
+    // --------------------------------------------------
+    // REMOVE MEMBERSHIP
+    // --------------------------------------------------
+    public async Task RemoveMembershipAsync(
+        GroupMembership membership)
     {
         _context.GroupMemberships.Remove(membership);
+
         await _context.SaveChangesAsync();
     }
 }
