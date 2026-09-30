@@ -27,14 +27,12 @@ public class StudentGroupRepository : IStudentGroupRepository
             .Where(g => g.CourseSessionId == courseSessionId)
             .AsQueryable();
 
-        // Filter by group name
         if (!string.IsNullOrWhiteSpace(groupNameSearch))
         {
             query = query.Where(g =>
                 g.GroupName.Contains(groupNameSearch));
         }
 
-        // Filter by project topic
         if (!string.IsNullOrWhiteSpace(projectTopicSearch))
         {
             query = query.Where(g =>
@@ -104,7 +102,7 @@ public class StudentGroupRepository : IStudentGroupRepository
     }
 
     // --------------------------------------------------
-    // CHECK MEMBERSHIP
+    // CHECK MEMBERSHIP IN SPECIFIC GROUP
     // --------------------------------------------------
     public async Task<bool> MembershipExistsAsync(
         int courseMemberId,
@@ -125,6 +123,33 @@ public class StudentGroupRepository : IStudentGroupRepository
         return await _context.GroupMemberships
             .FirstOrDefaultAsync(m =>
                 m.CourseMemberId == courseMemberId &&
+                m.StudentGroupId == studentGroupId);
+    }
+
+    // --------------------------------------------------
+    // DOMAIN RULE:
+    // CHECK IF MEMBER ALREADY HAS A GROUP IN THIS COURSE
+    // --------------------------------------------------
+    public async Task<bool> MemberHasGroupInCourseAsync(
+        int courseMemberId,
+        int courseSessionId)
+    {
+        return await _context.GroupMemberships
+            .AnyAsync(m =>
+                m.CourseMemberId == courseMemberId &&
+                m.StudentGroup != null &&
+                m.StudentGroup.CourseSessionId == courseSessionId);
+    }
+
+    // --------------------------------------------------
+    // DOMAIN RULE:
+    // GET NUMBER OF MEMBERS IN GROUP
+    // --------------------------------------------------
+    public async Task<int> GetGroupMemberCountAsync(
+        int studentGroupId)
+    {
+        return await _context.GroupMemberships
+            .CountAsync(m =>
                 m.StudentGroupId == studentGroupId);
     }
 
