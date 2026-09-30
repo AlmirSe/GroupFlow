@@ -15,9 +15,15 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Exclude Subapp 2 from the MVC project -->
     <Compile Remove="GroupFlowApi/**/*.cs" />
     <Content Remove="GroupFlowApi/**" />
     <None Remove="GroupFlowApi/**" />
+
+    <!-- Exclude the unit test project from the MVC project -->
+    <Compile Remove="GroupFlow.Tests/**/*.cs" />
+    <Content Remove="GroupFlow.Tests/**" />
+    <None Remove="GroupFlow.Tests/**" />
   </ItemGroup>
 
 </Project>
