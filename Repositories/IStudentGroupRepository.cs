@@ -27,7 +27,16 @@ public interface IStudentGroupRepository
         int courseMemberId,
         int studentGroupId);
 
-    Task AddMembershipAsync(GroupMembership membership);
+    Task<bool> MemberHasGroupInCourseAsync(
+        int courseMemberId,
+        int courseSessionId);
 
-    Task RemoveMembershipAsync(GroupMembership membership);
+    Task<int> GetGroupMemberCountAsync(
+        int studentGroupId);
+
+    Task AddMembershipAsync(
+        GroupMembership membership);
+
+    Task RemoveMembershipAsync(
+        GroupMembership membership);
 }
