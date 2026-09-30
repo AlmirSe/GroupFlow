@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using GroupFlow.Data;
 using GroupFlow.Models;
 using GroupFlow.Repositories;
+using GroupFlow.ViewModels;
 
 namespace GroupFlow.Controllers;
 
@@ -35,10 +36,10 @@ public class StudentGroupController : Controller
         var groups =
             await _repository.GetByCourseAsync(courseSessionId);
 
-        ViewBag.CourseSessionId = courseSessionId;
-
         var courseMemberId =
             HttpContext.Session.GetInt32("CourseMemberId");
+
+        string? currentMemberEmail = null;
 
         if (courseMemberId != null)
         {
@@ -46,11 +47,18 @@ public class StudentGroupController : Controller
                 await _context.CourseMembers.FindAsync(
                     courseMemberId.Value);
 
-            ViewBag.CurrentMemberEmail = currentMember?.Email;
-            ViewBag.CurrentCourseMemberId = courseMemberId.Value;
+            currentMemberEmail = currentMember?.Email;
         }
 
-        return View(groups);
+        var viewModel = new StudentGroupIndexViewModel
+        {
+            CourseSessionId = courseSessionId,
+            Groups = groups,
+            CurrentCourseMemberId = courseMemberId,
+            CurrentMemberEmail = currentMemberEmail
+        };
+
+        return View(viewModel);
     }
 
     // --------------------------------------------------
@@ -60,6 +68,7 @@ public class StudentGroupController : Controller
     public IActionResult Create(int courseSessionId)
     {
         ViewBag.CourseSessionId = courseSessionId;
+
         return View();
     }
 
@@ -216,6 +225,9 @@ public class StudentGroupController : Controller
                 ex,
                 "An error occurred while deleting student group {GroupId}.",
                 id);
+
+            TempData["Error"] =
+                "Unable to delete the group. Please try again.";
         }
 
         return RedirectToAction(
