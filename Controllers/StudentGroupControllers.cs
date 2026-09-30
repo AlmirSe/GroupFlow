@@ -30,6 +30,7 @@ public class StudentGroupController : Controller
 
         var groups = _context.StudentGroups
             .Include(g => g.Members)
+            .Include(g => g.GroupMemberships)
             .Where(g => g.CourseSessionId == courseSessionId)
             .ToList();
 
@@ -44,6 +45,7 @@ public class StudentGroupController : Controller
                 _context.CourseMembers.Find(courseMemberId.Value);
 
             ViewBag.CurrentMemberEmail = currentMember?.Email;
+            ViewBag.CurrentCourseMemberId = courseMemberId.Value;
         }
 
         return View(groups);
@@ -183,7 +185,7 @@ public class StudentGroupController : Controller
 
     // --------------------------------------------------
     // DELETE - POST
-    // Deletes a group and its members
+    // Deletes a group and its memberships
     // --------------------------------------------------
     [HttpPost]
     [ValidateAntiForgeryToken]
@@ -191,6 +193,7 @@ public class StudentGroupController : Controller
     {
         var studentGroup = _context.StudentGroups
             .Include(g => g.Members)
+            .Include(g => g.GroupMemberships)
             .FirstOrDefault(g => g.Id == id);
 
         if (studentGroup == null)
@@ -207,8 +210,13 @@ public class StudentGroupController : Controller
 
         try
         {
-            if (studentGroup.Members != null &&
-                studentGroup.Members.Any())
+            if (studentGroup.GroupMemberships.Any())
+            {
+                _context.GroupMemberships.RemoveRange(
+                    studentGroup.GroupMemberships);
+            }
+
+            if (studentGroup.Members.Any())
             {
                 _context.GroupMembers.RemoveRange(
                     studentGroup.Members);
@@ -246,7 +254,7 @@ public class StudentGroupController : Controller
 
     // --------------------------------------------------
     // JOIN GROUP - POST
-    // Adds the current student to a group
+    // Adds the current course member to a student group
     // --------------------------------------------------
     [HttpPost]
     [ValidateAntiForgeryToken]
@@ -263,14 +271,12 @@ public class StudentGroupController : Controller
         }
 
         var courseMember =
-            _context.CourseMembers.Find(
-                courseMemberId.Value);
+            _context.CourseMembers.Find(courseMemberId.Value);
 
         var group =
             _context.StudentGroups.Find(groupId);
 
-        if (courseMember == null ||
-            group == null)
+        if (courseMember == null || group == null)
         {
             _logger.LogWarning(
                 "Unable to join student group {GroupId}. Member or group was not found.",
@@ -279,49 +285,49 @@ public class StudentGroupController : Controller
             return NotFound();
         }
 
-        var alreadyInGroup =
-            _context.GroupMembers.Any(m =>
-                m.StudentGroupId == groupId &&
-                m.Email.ToLower() ==
-                courseMember.Email.ToLower());
-
-        if (alreadyInGroup)
+        // A student can only join a group in the same course.
+        if (courseMember.CourseSessionId != group.CourseSessionId)
         {
-            return RedirectToAction(
-                nameof(Index),
-                new
-                {
-                    courseSessionId =
-                        group.CourseSessionId
-                });
+            _logger.LogWarning(
+                "Course member {CourseMemberId} tried to join a group from another course.",
+                courseMember.Id);
+
+            return BadRequest();
         }
 
-        var groupMember = new GroupMember
+        var alreadyInGroup =
+            _context.GroupMemberships.Any(m =>
+                m.CourseMemberId == courseMember.Id &&
+                m.StudentGroupId == group.Id);
+
+        if (!alreadyInGroup)
         {
-            Name = courseMember.Name,
-            Email = courseMember.Email,
-            StudentGroupId = group.Id
-        };
+            var membership = new GroupMembership
+            {
+                CourseMemberId = courseMember.Id,
+                StudentGroupId = group.Id
+            };
 
-        _context.GroupMembers.Add(groupMember);
-        _context.SaveChanges();
+            _context.GroupMemberships.Add(membership);
+            _context.SaveChanges();
 
-        _logger.LogInformation(
-            "A course member joined student group {GroupId}.",
-            groupId);
+            _logger.LogInformation(
+                "Course member {CourseMemberId} joined student group {GroupId}.",
+                courseMember.Id,
+                group.Id);
+        }
 
         return RedirectToAction(
             nameof(Index),
             new
             {
-                courseSessionId =
-                    group.CourseSessionId
+                courseSessionId = group.CourseSessionId
             });
     }
 
     // --------------------------------------------------
     // LEAVE GROUP - POST
-    // Removes the current student from a group
+    // Removes the current course member from a group
     // --------------------------------------------------
     [HttpPost]
     [ValidateAntiForgeryToken]
@@ -337,45 +343,39 @@ public class StudentGroupController : Controller
                 "CourseSession");
         }
 
-        var courseMember =
-            _context.CourseMembers.Find(
-                courseMemberId.Value);
-
         var group =
             _context.StudentGroups.Find(groupId);
 
-        if (courseMember == null ||
-            group == null)
+        if (group == null)
         {
             _logger.LogWarning(
-                "Unable to leave student group {GroupId}. Member or group was not found.",
+                "Unable to leave student group {GroupId}. Group was not found.",
                 groupId);
 
             return NotFound();
         }
 
-        var groupMember =
-            _context.GroupMembers.FirstOrDefault(m =>
-                m.StudentGroupId == groupId &&
-                m.Email.ToLower() ==
-                courseMember.Email.ToLower());
+        var membership =
+            _context.GroupMemberships.FirstOrDefault(m =>
+                m.CourseMemberId == courseMemberId.Value &&
+                m.StudentGroupId == group.Id);
 
-        if (groupMember != null)
+        if (membership != null)
         {
-            _context.GroupMembers.Remove(groupMember);
+            _context.GroupMemberships.Remove(membership);
             _context.SaveChanges();
 
             _logger.LogInformation(
-                "A course member left student group {GroupId}.",
-                groupId);
+                "Course member {CourseMemberId} left student group {GroupId}.",
+                courseMemberId.Value,
+                group.Id);
         }
 
         return RedirectToAction(
             nameof(Index),
             new
             {
-                courseSessionId =
-                    group.CourseSessionId
+                courseSessionId = group.CourseSessionId
             });
     }
 }
