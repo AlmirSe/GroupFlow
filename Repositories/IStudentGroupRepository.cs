@@ -4,7 +4,10 @@ namespace GroupFlow.Repositories;
 
 public interface IStudentGroupRepository
 {
-    Task<List<StudentGroup>> GetByCourseAsync(int courseSessionId);
+    Task<List<StudentGroup>> GetByCourseAsync(
+        int courseSessionId,
+        string? groupNameSearch,
+        string? projectTopicSearch);
 
     Task<StudentGroup?> GetByIdAsync(int id);
 
