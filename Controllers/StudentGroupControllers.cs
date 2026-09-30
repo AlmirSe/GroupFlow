@@ -75,7 +75,6 @@ public class StudentGroupController : Controller
     public IActionResult Create(int courseSessionId)
     {
         ViewBag.CourseSessionId = courseSessionId;
-
         return View();
     }
 
@@ -244,6 +243,10 @@ public class StudentGroupController : Controller
 
     // --------------------------------------------------
     // JOIN GROUP - POST
+    // Complex server-side domain rules:
+    // 1. Student and group must belong to the same course.
+    // 2. Student can only belong to one group per course.
+    // 3. A group can have maximum 5 members.
     // --------------------------------------------------
     [HttpPost]
     [ValidateAntiForgeryToken]
@@ -275,46 +278,120 @@ public class StudentGroupController : Controller
             return NotFound();
         }
 
-        // Domain rule:
-        // A student can only join a group belonging
-        // to the same course.
+        // RULE 1:
+        // Student and group must belong to the same course.
         if (courseMember.CourseSessionId !=
             group.CourseSessionId)
         {
             _logger.LogWarning(
-                "Course member {CourseMemberId} tried to join a group from another course.",
-                courseMember.Id);
+                "Course member {CourseMemberId} tried to join group {GroupId} from another course.",
+                courseMember.Id,
+                group.Id);
 
-            return BadRequest();
+            TempData["Error"] =
+                "You can only join groups that belong to your course.";
+
+            return RedirectToAction(
+                nameof(Index),
+                new
+                {
+                    courseSessionId =
+                        courseMember.CourseSessionId
+                });
         }
 
-        var alreadyInGroup =
+        // Check whether the student is already
+        // a member of this exact group.
+        var alreadyInThisGroup =
             await _repository.MembershipExistsAsync(
                 courseMember.Id,
                 group.Id);
 
-        if (!alreadyInGroup)
+        if (alreadyInThisGroup)
         {
-            var membership = new GroupMembership
-            {
-                CourseMemberId = courseMember.Id,
-                StudentGroupId = group.Id
-            };
+            TempData["Error"] =
+                "You are already a member of this group.";
 
-            await _repository.AddMembershipAsync(
-                membership);
+            return RedirectToAction(
+                nameof(Index),
+                new
+                {
+                    courseSessionId =
+                        group.CourseSessionId
+                });
+        }
 
-            _logger.LogInformation(
-                "Course member {CourseMemberId} joined student group {GroupId}.",
+        // RULE 2:
+        // Student can only belong to one group per course.
+        var alreadyHasGroupInCourse =
+            await _repository.MemberHasGroupInCourseAsync(
+                courseMember.Id,
+                group.CourseSessionId);
+
+        if (alreadyHasGroupInCourse)
+        {
+            _logger.LogWarning(
+                "Course member {CourseMemberId} tried to join more than one group in course {CourseSessionId}.",
+                courseMember.Id,
+                group.CourseSessionId);
+
+            TempData["Error"] =
+                "You can only be a member of one group per course.";
+
+            return RedirectToAction(
+                nameof(Index),
+                new
+                {
+                    courseSessionId =
+                        group.CourseSessionId
+                });
+        }
+
+        // RULE 3:
+        // A group can have maximum 5 members.
+        var memberCount =
+            await _repository.GetGroupMemberCountAsync(
+                group.Id);
+
+        if (memberCount >= 5)
+        {
+            _logger.LogWarning(
+                "Course member {CourseMemberId} tried to join full group {GroupId}.",
                 courseMember.Id,
                 group.Id);
+
+            TempData["Error"] =
+                "This group is full. A group can have a maximum of 5 members.";
+
+            return RedirectToAction(
+                nameof(Index),
+                new
+                {
+                    courseSessionId =
+                        group.CourseSessionId
+                });
         }
+
+        var membership = new GroupMembership
+        {
+            CourseMemberId = courseMember.Id,
+            StudentGroupId = group.Id
+        };
+
+        await _repository.AddMembershipAsync(
+            membership);
+
+        _logger.LogInformation(
+            "Course member {CourseMemberId} joined student group {GroupId}.",
+            courseMember.Id,
+            group.Id);
 
         return RedirectToAction(
             nameof(Index),
             new
             {
-                courseSessionId = group.CourseSessionId
+                courseSessionId =
+                    group.CourseSessionId
             });
     }
 
@@ -367,7 +444,8 @@ public class StudentGroupController : Controller
             nameof(Index),
             new
             {
-                courseSessionId = group.CourseSessionId
+                courseSessionId =
+                    group.CourseSessionId
             });
     }
 }
