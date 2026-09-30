@@ -26,11 +26,16 @@ public class CourseSessionController : Controller
         return View(courseSessions);
     }
 
+
+    // --------------------------------------------------
+    // MY COURSES
+    // Viser kursene studenten har blitt med i
+    // --------------------------------------------------
     [HttpGet]
     public IActionResult MyCourses()
     {
-        var courseMemberId = 
-        HttpContext.Session.GetInt32("CourseMemberId");
+        var courseMemberId =
+            HttpContext.Session.GetInt32("CourseMemberId");
 
         if (courseMemberId == null)
         {
@@ -38,15 +43,16 @@ public class CourseSessionController : Controller
         }
 
         var currentMember =
-        _context.CourseMembers.Find(courseMemberId.Value);
+            _context.CourseMembers.Find(courseMemberId.Value);
 
         if (currentMember == null)
         {
             return RedirectToAction(nameof(Join));
         }
+
         var courses = _context.CourseSessions
-        .Where(c => c.Members.Any(m => m.Email == currentMember.Email))
-        .ToList();
+            .Where(c => c.Members.Any(m => m.Email == currentMember.Email))
+            .ToList();
 
         return View(courses);
     }
@@ -88,7 +94,7 @@ public class CourseSessionController : Controller
 
     // --------------------------------------------------
     // JOIN - GET
-    // Viser siden der eleven skriver inn
+    // Viser siden der studenten skriver inn
     // navn, e-post og Join Code
     // --------------------------------------------------
     [HttpGet]
@@ -100,7 +106,7 @@ public class CourseSessionController : Controller
 
     // --------------------------------------------------
     // JOIN - POST
-    // Registrerer eleven i kurset
+    // Registrerer studenten i kurset
     // --------------------------------------------------
     [HttpPost]
     [ValidateAntiForgeryToken]
@@ -120,7 +126,6 @@ public class CourseSessionController : Controller
         email = email.Trim().ToLower();
         joinCode = joinCode.Trim().ToUpper();
 
-
         // Finner kurset som har denne Join Code
         var courseSession = _context.CourseSessions
             .FirstOrDefault(c => c.JoinCode == joinCode);
@@ -131,7 +136,6 @@ public class CourseSessionController : Controller
             ViewBag.Error = "Invalid join code.";
             return View();
         }
-
 
         // Sjekker om denne e-posten allerede
         // er registrert i dette kurset
@@ -145,7 +149,6 @@ public class CourseSessionController : Controller
             return View();
         }
 
-
         // Oppretter nytt medlem
         var member = new CourseMember
         {
@@ -154,18 +157,15 @@ public class CourseSessionController : Controller
             CourseSessionId = courseSession.Id
         };
 
-
         // Lagrer medlemmet i databasen
         _context.CourseMembers.Add(member);
         _context.SaveChanges();
 
-        //denne delen gjør det mulig å huske hvilen student som bruker applikasjonen.
+        // Husker hvilken student som bruker applikasjonen
         HttpContext.Session.SetInt32("CourseMemberId", member.Id);
 
-        // Sender eleven til kurssiden
-        return RedirectToAction(
-            nameof(MyCourses));
-        
+        // Sender studenten til My Courses
+        return RedirectToAction(nameof(MyCourses));
     }
 
 
@@ -187,5 +187,59 @@ public class CourseSessionController : Controller
         }
 
         return View(courseSession);
+    }
+
+
+    // --------------------------------------------------
+    // EDIT - GET
+    // Viser skjema for å redigere et kurs
+    // --------------------------------------------------
+    [HttpGet]
+    public IActionResult Edit(int id)
+    {
+        var courseSession = _context.CourseSessions.Find(id);
+
+        if (courseSession == null)
+        {
+            return NotFound();
+        }
+
+        return View(courseSession);
+    }
+
+
+    // --------------------------------------------------
+    // EDIT - POST
+    // Lagrer endringer i kurset
+    // --------------------------------------------------
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public IActionResult Edit(int id, CourseSession courseSession)
+    {
+        if (id != courseSession.Id)
+        {
+            return NotFound();
+        }
+
+        if (!ModelState.IsValid)
+        {
+            return View(courseSession);
+        }
+
+        var existingCourse = _context.CourseSessions.Find(id);
+
+        if (existingCourse == null)
+        {
+            return NotFound();
+        }
+
+        // Oppdaterer bare feltene som skal kunne redigeres.
+        // JoinCode beholdes uendret.
+        existingCourse.CourseName = courseSession.CourseName;
+        existingCourse.Semester = courseSession.Semester;
+
+        _context.SaveChanges();
+
+        return RedirectToAction(nameof(Index));
     }
 }
