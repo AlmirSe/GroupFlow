@@ -11,4 +11,6 @@ public class CourseMember
     public int CourseSessionId { get; set; }
 
     public CourseSession? CourseSession { get; set; }
+
+    public List<GroupMembership> GroupMemberships { get; set; } = new();
 }
