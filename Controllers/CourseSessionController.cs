@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using GroupFlow.Data;
 using GroupFlow.Models;
@@ -6,6 +7,7 @@ using GroupFlow.Services;
 
 namespace GroupFlow.Controllers;
 
+[Authorize]
 public class CourseSessionController : Controller
 {
     private readonly GroupFlowDbContext _context;
