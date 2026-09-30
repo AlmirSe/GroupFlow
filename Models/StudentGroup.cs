@@ -19,4 +19,6 @@ public class StudentGroup
     public CourseSession? CourseSession { get; set; }
 
     public List<GroupMember> Members { get; set; } = new();
+
+    public List<GroupMembership> GroupMemberships { get; set; } = new();
 }
