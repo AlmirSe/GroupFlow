@@ -1,107 +1,161 @@
-@model IEnumerable<GroupFlow.Models.StudentGroup>
+@model GroupFlow.ViewModels.StudentGroupIndexViewModel
 
 @{
     ViewData["Title"] = "Student Groups";
 }
 
-<h1>Groups</h1>
+<div class="container mt-4">
 
-<p>
-    <a class="btn btn-primary"
-       asp-action="Create"
-       asp-route-courseSessionId="@ViewBag.CourseSessionId">
-        Create New Group
-    </a>
-</p>
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1>Student Groups</h1>
+            <p class="text-muted">
+                Manage and join groups for this course.
+            </p>
+        </div>
 
-<table class="table">
-    <thead>
-        <tr>
-            <th>Group Name</th>
-            <th>Project Topic</th>
-            <th>Members</th>
-            <th>Actions</th>
-        </tr>
-    </thead>
+        <a class="btn btn-primary"
+           asp-action="Create"
+           asp-route-courseSessionId="@Model.CourseSessionId">
+            Create New Group
+        </a>
+    </div>
 
-    <tbody>
-        @foreach (var group in Model)
-        {
-            <tr>
-                <td>@group.GroupName</td>
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["Error"]
+        </div>
+    }
 
-                <td>@group.ProjectTopic</td>
+    @if (Model.Groups.Any())
+    {
+        <div class="table-responsive">
+            <table class="table table-striped align-middle">
+                <thead>
+                    <tr>
+                        <th>Group Name</th>
+                        <th>Project Topic</th>
+                        <th>Members</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
 
-                <td>@group.Members.Count()</td>
-
-                <td>
-                    @{
-                        string? currentEmail = ViewBag.CurrentMemberEmail;
-
-                        bool isMember =
-                            currentEmail != null &&
-                            group.Members.Any(m =>
-                                m.Email.Equals(
-                                    currentEmail,
-                                    StringComparison.OrdinalIgnoreCase
-                                )
-                            );
-                    }
-@if (isMember)
+                <tbody>
+                    @foreach (var group in Model.Groups)
                     {
-                        <form asp-action="LeaveGroup"
-                              method="post"
-                              class="d-inline">
+                        <tr>
+                            <td>
+                                <strong>@group.GroupName</strong>
+                            </td>
 
-                            <input type="hidden"
-                                   name="groupId"
-                                   value="@group.Id" />
+                            <td>
+                                @group.ProjectTopic
+                            </td>
 
-                            <button type="submit"
-                                    class="btn btn-danger btn-sm">
-                                Leave Group
-                            </button>
-                        </form>
+                            <td>
+                                <span class="badge bg-secondary">
+                                    @group.GroupMemberships.Count members
+                                </span>
+                            </td>
+
+                            <td>
+
+                                @if (Model.CurrentCourseMemberId != null)
+                                {
+                                    bool isMember =
+                                        group.GroupMemberships.Any(m =>
+                                            m.CourseMemberId ==
+                                            Model.CurrentCourseMemberId.Value);
+
+                                    @if (isMember)
+                                    {
+                                        <form asp-action="LeaveGroup"
+                                              method="post"
+                                              class="d-inline">
+
+                                            @Html.AntiForgeryToken()
+
+                                            <input type="hidden"
+                                                   name="groupId"
+                                                   value="@group.Id" />
+
+                                            <button type="submit"
+                                                    class="btn btn-danger btn-sm">
+                                                Leave Group
+                                            </button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <form asp-action="JoinGroup"
+                                              method="post"
+                                              class="d-inline">
+
+                                            @Html.AntiForgeryToken()
+
+                                            <input type="hidden"
+                                                   name="groupId"
+                                                   value="@group.Id" />
+
+                                            <button type="submit"
+                                                    class="btn btn-success btn-sm">
+                                                Join Group
+                                            </button>
+                                        </form>
+                                    }
+                                }
+                                else
+                                {
+                                    <span class="text-muted">
+                                        Join a course first
+                                    </span>
+                                }
+
+                                <a asp-action="Edit"
+                                   asp-route-id="@group.Id"
+                                   class="btn btn-primary btn-sm">
+                                    Edit
+                                </a>
+
+                                <form asp-action="Delete"
+                                      method="post"
+                                      class="d-inline"
+                                      onsubmit="return confirm('Are you sure you want to delete this group?');">
+
+                                    @Html.AntiForgeryToken()
+
+                                    <input type="hidden"
+                                           name="id"
+                                           value="@group.Id" />
+
+                                    <button type="submit"
+                                            class="btn btn-outline-danger btn-sm">
+                                        Delete
+                                    </button>
+                                </form>
+
+                            </td>
+                        </tr>
                     }
-                    else
-                    {
-                        <form asp-action="JoinGroup"
-                              method="post"
-                              class="d-inline">
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info">
+            <h4>No groups yet</h4>
+            <p class="mb-2">
+                There are no student groups for this course yet.
+            </p>
 
-                            <input type="hidden"
-                                   name="groupId"
-                                   value="@group.Id" />
+            <a class="btn btn-primary"
+               asp-action="Create"
+               asp-route-courseSessionId="@Model.CourseSessionId">
+                Create the First Group
+            </a>
+        </div>
+    }
 
-                            <button type="submit"
-                                    class="btn btn-success btn-sm">
-                                Join Group
-                            </button>
-                        </form>
-                    }
-
-                    <a asp-action="Edit"
-                       asp-route-id="@group.Id"
-                       class="btn btn-primary btn-sm">
-                        Edit
-                    </a>
-
-                    <form asp-action="Delete"
-                          method="post"
-                          class="d-inline"
-                          onsubmit="return confirm('Are you sure you want to delete this group?');">
-
-                        <input type="hidden"
-                               name="id"
-                               value="@group.Id" />
-
-                        <button type="submit"
-                                class="btn btn-outline-danger btn-sm">
-                            Delete
-                        </button>
-                    </form>
-                </td>
-            </tr>
-        }
-    </tbody>
-</table>
+</div>
