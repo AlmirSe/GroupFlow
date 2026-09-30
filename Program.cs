@@ -1,4 +1,5 @@
 using GroupFlow.Data;
+using GroupFlow.Repositories;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -7,6 +8,10 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllersWithViews();
 builder.Services.AddSession();
 
+// Repository Pattern / Data Access Layer
+builder.Services.AddScoped<IStudentGroupRepository, StudentGroupRepository>();
+
+// Database
 builder.Services.AddDbContext<GroupFlowDbContext>(options =>
     options.UseSqlite(
         builder.Configuration.GetConnectionString("DefaultConnection")
