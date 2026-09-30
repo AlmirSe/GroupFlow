@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using GroupFlow.Data;
 using GroupFlow.Models;
 using GroupFlow.Repositories;
@@ -6,6 +7,7 @@ using GroupFlow.ViewModels;
 
 namespace GroupFlow.Controllers;
 
+[Authorize]
 public class StudentGroupController : Controller
 {
     private readonly IStudentGroupRepository _repository;
