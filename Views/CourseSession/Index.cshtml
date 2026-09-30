@@ -1,4 +1,3 @@
-@using Microsoft.AspNetCore.Http.Features
 @model IEnumerable<GroupFlow.Models.CourseSession>
 
 @{
@@ -21,7 +20,6 @@
         Create New Session
     </a>
 </div>
-
 
 @if (Model != null && Model.Any())
 {
@@ -77,19 +75,26 @@
                             </td>
 
                             <td class="text-end">
+
                                 <a asp-controller="CourseSession"
                                    asp-action="Details"
                                    asp-route-id="@session.Id"
                                    class="btn btn-outline-primary btn-sm">
                                     View Details
                                 </a>
-                            </td>
-                            <td>
-                                <a asp-controller = "StudentGroup"
-                                asp-action = "Index"
-                                asp-route-courseSessionId="@session.Id"
-                                class = "btn btn-primary btn-sm">
-                                Groups
+
+                                <a asp-controller="StudentGroup"
+                                   asp-action="Index"
+                                   asp-route-courseSessionId="@session.Id"
+                                   class="btn btn-primary btn-sm">
+                                    Groups
+                                </a>
+
+                                <a asp-controller="CourseSession"
+                                   asp-action="Edit"
+                                   asp-route-id="@session.Id"
+                                   class="btn btn-primary btn-sm">
+                                    Edit
                                 </a>
 
                             </td>
