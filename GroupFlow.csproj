@@ -20,6 +20,11 @@
     <Compile Remove="GroupFlowApi/**/*.cs" />
     <Content Remove="GroupFlowApi/**" />
     <None Remove="GroupFlowApi/**" />
+    
+    <!-- Exclude the React client (Subapp 2 frontend) from the MVC project -->
+    <Compile Remove="groupflow-client/**" />
+    <Content Remove="groupflow-client/**" />
+    <None Remove="groupflow-client/**" /> 
 
     <!-- Exclude the unit test project from the MVC project -->
     <Compile Remove="GroupFlow.Tests/**/*.cs" />
