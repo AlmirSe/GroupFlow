@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { NavLink, Outlet } from 'react-router-dom'
+import { NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { useAuth } from '../hooks/useAuth'
 
 /**
  * Shared page frame for all logged-in pages:
@@ -9,6 +10,14 @@ import { NavLink, Outlet } from 'react-router-dom'
 export function Layout() {
   const [menuOpen, setMenuOpen] = useState(false)
   const closeMenu = () => setMenuOpen(false)
+
+    const { user, isAdmin, logout } = useAuth()
+  const navigate = useNavigate()
+
+  const handleLogout = () => {
+    logout()
+    navigate('/login')
+  }
 
   return (
     <div className="app-shell">
@@ -29,9 +38,26 @@ export function Layout() {
             {menuOpen ? 'Close' : 'Menu'}
           </button>
 
-          <nav className={`nav ${menuOpen ? 'nav-open' : ''}`}>
+                    <nav className={`nav ${menuOpen ? 'nav-open' : ''}`}>
             <NavLink to="/" end onClick={closeMenu}>Dashboard</NavLink>
             <NavLink to="/courses" onClick={closeMenu}>Courses</NavLink>
+
+            {/* Conditional rendering: different content when logged in or not */}
+            <div className="nav-user">
+              {user ? (
+                <>
+                  <span className="nav-email">{user.email}</span>
+                  <span className={`badge ${isAdmin ? 'badge-primary' : 'badge-neutral'}`}>
+                    {isAdmin ? 'Teacher' : 'Student'}
+                  </span>
+                  <button type="button" className="btn btn-ghost btn-sm" onClick={handleLogout}>
+                    Log out
+                  </button>
+                </>
+              ) : (
+                <NavLink to="/login" onClick={closeMenu}>Log in</NavLink>
+              )}
+            </div>
           </nav>
         </div>
       </header>
