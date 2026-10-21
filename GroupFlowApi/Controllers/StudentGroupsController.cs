@@ -1,7 +1,8 @@
+
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using GroupFlowApi.Data;
+using GroupFlowApi.DTOs;
 using GroupFlowApi.Models;
+using GroupFlowApi.Repositories;
 
 namespace GroupFlowApi.Controllers;
 
@@ -9,117 +10,118 @@ namespace GroupFlowApi.Controllers;
 [ApiController]
 public class StudentGroupsController : ControllerBase
 {
-    private readonly GroupFlowApiDbContext _context;
+    private readonly IStudentGroupRepository _repository;
     private readonly ILogger<StudentGroupsController> _logger;
 
     public StudentGroupsController(
-        GroupFlowApiDbContext context,
+        IStudentGroupRepository repository,
         ILogger<StudentGroupsController> logger)
     {
-        _context = context;
+        _repository = repository;
         _logger = logger;
     }
 
+    private static StudentGroupDto ToDto(StudentGroup group)
+    {
+        return new StudentGroupDto
+        {
+            Id = group.Id,
+            GroupName = group.GroupName,
+            ProjectTopic = group.ProjectTopic,
+            CourseSessionId = group.CourseSessionId
+        };
+    }
+
     // GET: api/StudentGroups
-    // Filter by course, group name and project topic.
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<StudentGroup>>> GetStudentGroups(
+    public async Task<ActionResult<IEnumerable<StudentGroupDto>>> GetStudentGroups(
         [FromQuery] int? courseSessionId,
         [FromQuery] string? groupName,
         [FromQuery] string? projectTopic)
     {
-        var query = _context.StudentGroups.AsNoTracking().AsQueryable();
+        var groups = await _repository.GetAllAsync(
+            courseSessionId,
+            groupName,
+            projectTopic);
 
-        if (courseSessionId.HasValue)
-        {
-            query = query.Where(g =>
-                g.CourseSessionId == courseSessionId.Value);
-        }
-
-        if (!string.IsNullOrWhiteSpace(groupName))
-        {
-            query = query.Where(g =>
-                g.GroupName.Contains(groupName));
-        }
-
-        if (!string.IsNullOrWhiteSpace(projectTopic))
-        {
-            query = query.Where(g =>
-                g.ProjectTopic.Contains(projectTopic));
-        }
-
-        return await query.ToListAsync();
+        return Ok(groups.Select(ToDto).ToList());
     }
 
     // GET: api/StudentGroups/5
     [HttpGet("{id}")]
-    public async Task<ActionResult<StudentGroup>> GetStudentGroup(int id)
+    public async Task<ActionResult<StudentGroupDto>> GetStudentGroup(int id)
     {
-        var group = await _context.StudentGroups
-            .AsNoTracking()
-            .FirstOrDefaultAsync(g => g.Id == id);
+        var group = await _repository.GetByIdAsync(id);
 
         if (group == null)
         {
             return NotFound();
         }
 
-        return group;
+        return Ok(ToDto(group));
     }
 
     // POST: api/StudentGroups
     [HttpPost]
-    public async Task<ActionResult<StudentGroup>> CreateStudentGroup(
-        StudentGroup studentGroup)
+    public async Task<ActionResult<StudentGroupDto>> CreateStudentGroup(
+        [FromBody] StudentGroupDto dto)
     {
-        if (!await _context.CourseSessions.AnyAsync(
-            c => c.Id == studentGroup.CourseSessionId))
+        if (!await _repository.CourseExistsAsync(dto.CourseSessionId))
         {
             return BadRequest("The selected course does not exist.");
         }
 
-        _context.StudentGroups.Add(studentGroup);
-        await _context.SaveChangesAsync();
+        var group = new StudentGroup
+        {
+            GroupName = dto.GroupName,
+            ProjectTopic = dto.ProjectTopic,
+            CourseSessionId = dto.CourseSessionId
+        };
+
+        await _repository.AddAsync(group);
 
         _logger.LogInformation(
             "Student group {GroupId} created.",
-            studentGroup.Id);
+            group.Id);
 
         return CreatedAtAction(
             nameof(GetStudentGroup),
-            new { id = studentGroup.Id },
-            studentGroup);
+            new { id = group.Id },
+            ToDto(group));
     }
 
     // PUT: api/StudentGroups/5
     [HttpPut("{id}")]
     public async Task<IActionResult> UpdateStudentGroup(
         int id,
-        StudentGroup studentGroup)
+        [FromBody] StudentGroupDto dto)
     {
-        if (id != studentGroup.Id)
+        if (id != dto.Id)
         {
             return BadRequest("Group ID does not match.");
         }
 
-        var existingGroup = await _context.StudentGroups.FindAsync(id);
+        var existingGroup = await _repository.GetByIdAsync(id);
 
         if (existingGroup == null)
         {
             return NotFound();
         }
 
-        // Prevent moving groups between courses.
-        if (existingGroup.CourseSessionId != studentGroup.CourseSessionId)
+        if (existingGroup.CourseSessionId != dto.CourseSessionId)
         {
             return BadRequest(
                 "A group cannot be moved to another course.");
         }
 
-        existingGroup.GroupName = studentGroup.GroupName;
-        existingGroup.ProjectTopic = studentGroup.ProjectTopic;
+        existingGroup.GroupName = dto.GroupName;
+        existingGroup.ProjectTopic = dto.ProjectTopic;
 
-        await _context.SaveChangesAsync();
+        await _repository.SaveChangesAsync();
+
+        _logger.LogInformation(
+            "Student group {GroupId} updated.",
+            id);
 
         return NoContent();
     }
@@ -128,15 +130,18 @@ public class StudentGroupsController : ControllerBase
     [HttpDelete("{id}")]
     public async Task<IActionResult> DeleteStudentGroup(int id)
     {
-        var group = await _context.StudentGroups.FindAsync(id);
+        var group = await _repository.GetByIdAsync(id);
 
         if (group == null)
         {
             return NotFound();
         }
 
-        _context.StudentGroups.Remove(group);
-        await _context.SaveChangesAsync();
+        await _repository.DeleteAsync(group);
+
+        _logger.LogInformation(
+            "Student group {GroupId} deleted.",
+            id);
 
         return NoContent();
     }
@@ -147,15 +152,15 @@ public class StudentGroupsController : ControllerBase
         int groupId,
         [FromBody] JoinGroupRequest request)
     {
-        var group = await _context.StudentGroups.FindAsync(groupId);
+        var group = await _repository.GetByIdAsync(groupId);
 
         if (group == null)
         {
             return NotFound("Group not found.");
         }
 
-        var member = await _context.CourseMembers
-            .FindAsync(request.CourseMemberId);
+        var member = await _repository.GetCourseMemberAsync(
+            request.CourseMemberId);
 
         if (member == null)
         {
@@ -168,31 +173,23 @@ public class StudentGroupsController : ControllerBase
                 "The student does not belong to this course.");
         }
 
-        var alreadyInGroup = await _context.GroupMemberships
-            .AnyAsync(m =>
-                m.CourseMemberId == member.Id &&
-                m.StudentGroupId == groupId);
-
-        if (alreadyInGroup)
+        if (await _repository.IsMemberOfGroupAsync(
+            member.Id,
+            groupId))
         {
             return BadRequest(
                 "The student is already a member of this group.");
         }
 
-        var alreadyInAnotherGroup = await _context.GroupMemberships
-            .AnyAsync(m =>
-                m.CourseMemberId == member.Id &&
-                m.StudentGroup != null &&
-                m.StudentGroup.CourseSessionId == group.CourseSessionId);
-
-        if (alreadyInAnotherGroup)
+        if (await _repository.IsMemberOfAnotherGroupInCourseAsync(
+            member.Id,
+            group.CourseSessionId))
         {
             return BadRequest(
                 "A student can only join one group per course.");
         }
 
-        var memberCount = await _context.GroupMemberships
-            .CountAsync(m => m.StudentGroupId == groupId);
+        var memberCount = await _repository.GetMemberCountAsync(groupId);
 
         if (memberCount >= 5)
         {
@@ -206,8 +203,7 @@ public class StudentGroupsController : ControllerBase
             StudentGroupId = groupId
         };
 
-        _context.GroupMemberships.Add(membership);
-        await _context.SaveChangesAsync();
+        await _repository.AddMembershipAsync(membership);
 
         _logger.LogInformation(
             "Member {MemberId} joined group {GroupId}.",
@@ -226,18 +222,21 @@ public class StudentGroupsController : ControllerBase
         int groupId,
         int courseMemberId)
     {
-        var membership = await _context.GroupMemberships
-            .FirstOrDefaultAsync(m =>
-                m.StudentGroupId == groupId &&
-                m.CourseMemberId == courseMemberId);
+        var membership = await _repository.GetMembershipAsync(
+            groupId,
+            courseMemberId);
 
         if (membership == null)
         {
             return NotFound("Group membership not found.");
         }
 
-        _context.GroupMemberships.Remove(membership);
-        await _context.SaveChangesAsync();
+        await _repository.RemoveMembershipAsync(membership);
+
+        _logger.LogInformation(
+            "Member {MemberId} left group {GroupId}.",
+            courseMemberId,
+            groupId);
 
         return NoContent();
     }
