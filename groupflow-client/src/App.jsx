@@ -1,6 +1,7 @@
+
 import { Route, Routes } from 'react-router-dom'
 import { Layout } from './components/Layout'
-import { DashboardPage } from './pages/DashboardPage'
+import DashboardPage from './pages/DashboardPage'
 import { CoursesPage } from './pages/CoursesPage'
 import { LoginPage } from './pages/LoginPage'
 import { NotFoundPage } from './pages/NotFoundPage'

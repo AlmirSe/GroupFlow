@@ -1,4 +1,3 @@
-
 using Microsoft.EntityFrameworkCore;
 using GroupFlowApi.Data;
 using GroupFlowApi.Repositories;
@@ -15,6 +14,20 @@ builder.Services.AddDbContext<GroupFlowApiDbContext>(options =>
 // Register Repository Pattern
 builder.Services.AddScoped<IStudentGroupRepository, StudentGroupRepository>();
 
+// Allow React frontend on ports 5173 and 5174
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("ReactFrontend", policy =>
+    {
+        policy.WithOrigins(
+                "http://localhost:5173",
+                "http://localhost:5174"
+            )
+            .AllowAnyHeader()
+            .AllowAnyMethod();
+    });
+});
+
 // OpenAPI
 builder.Services.AddOpenApi();
 
@@ -26,6 +39,9 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+// Enable CORS
+app.UseCors("ReactFrontend");
 
 // Map API controllers
 app.MapControllers();

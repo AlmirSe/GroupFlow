@@ -1,4 +1,3 @@
-
 using Microsoft.AspNetCore.Mvc;
 using GroupFlowApi.DTOs;
 using GroupFlowApi.Models;
@@ -64,7 +63,7 @@ public class StudentGroupsController : ControllerBase
     // POST: api/StudentGroups
     [HttpPost]
     public async Task<ActionResult<StudentGroupDto>> CreateStudentGroup(
-        [FromBody] StudentGroupDto dto)
+        [FromBody] SaveStudentGroupDto dto)
     {
         if (!await _repository.CourseExistsAsync(dto.CourseSessionId))
         {
@@ -94,13 +93,8 @@ public class StudentGroupsController : ControllerBase
     [HttpPut("{id}")]
     public async Task<IActionResult> UpdateStudentGroup(
         int id,
-        [FromBody] StudentGroupDto dto)
+        [FromBody] SaveStudentGroupDto dto)
     {
-        if (id != dto.Id)
-        {
-            return BadRequest("Group ID does not match.");
-        }
-
         var existingGroup = await _repository.GetByIdAsync(id);
 
         if (existingGroup == null)
