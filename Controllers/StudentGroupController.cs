@@ -5,6 +5,7 @@ using GroupFlow.Models;
 using GroupFlow.Repositories;
 using GroupFlow.ViewModels;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 
 namespace GroupFlow.Controllers;
 
@@ -47,8 +48,13 @@ public class StudentGroupController : Controller
                 groupNameSearch,
                 projectTopicSearch);
 
-        var courseMemberId =
-            HttpContext.Session.GetInt32("CourseMemberId");
+        var courrentUserId = _userManager.GetUserId(User);
+
+        var courseMemberId = await _context.CourseMembers
+            .Where(m => m.CourseSessionId == courseSessionId &&
+                        m.UserId == courrentUserId)
+            .Select(m => (int?)m.Id)
+            .FirstOrDefaultAsync();
 
         string? currentMemberEmail = null;
 
@@ -301,8 +307,23 @@ public class StudentGroupController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> JoinGroup(int groupId)
     {
-        var courseMemberId =
-            HttpContext.Session.GetInt32("CourseMemberId");
+        var group = await _repository.GetByIdAsync(groupId);
+
+        if (group == null)
+        {
+            _logger.LogWarning(
+                "Unable to join student group {GroupId}. Group was not found.",
+                groupId);
+
+            return NotFound();
+        }
+        var currentUserId = _userManager.GetUserId(User);
+        
+        var courseMemberId = await _context.CourseMembers
+            .Where(m => m.CourseSessionId == group.CourseSessionId &&
+                        m.UserId == currentUserId)
+            .Select(m => (int?)m.Id)
+            .FirstOrDefaultAsync();
 
         if (courseMemberId == null)
         {
@@ -315,8 +336,7 @@ public class StudentGroupController : Controller
             await _context.CourseMembers.FindAsync(
                 courseMemberId.Value);
 
-        var group =
-            await _repository.GetByIdAsync(groupId);
+       
 
         if (courseMember == null || group == null)
         {
@@ -451,18 +471,7 @@ public class StudentGroupController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> LeaveGroup(int groupId)
     {
-        var courseMemberId =
-            HttpContext.Session.GetInt32("CourseMemberId");
-
-        if (courseMemberId == null)
-        {
-            return RedirectToAction(
-                "Join",
-                "CourseSession");
-        }
-
-        var group =
-            await _repository.GetByIdAsync(groupId);
+        var group = await _repository.GetByIdAsync(groupId);
 
         if (group == null)
         {
@@ -472,6 +481,22 @@ public class StudentGroupController : Controller
 
             return NotFound();
         }
+
+        var currentUserId = _userManager.GetUserId(User);
+
+        var courseMemberId = await _context.CourseMembers
+            .Where(m => m.CourseSessionId == group.CourseSessionId &&
+                        m.UserId == currentUserId)
+            .Select(m => (int?)m.Id)
+            .FirstOrDefaultAsync();
+
+        if (courseMemberId == null)
+        {
+            return RedirectToAction(
+                "Join",
+                "CourseSession");
+        }
+
 
         var membership =
             await _repository.GetMembershipAsync(

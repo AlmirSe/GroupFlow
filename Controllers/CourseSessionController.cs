@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using GroupFlow.Data;
 using GroupFlow.Models;
 using GroupFlow.Services;
+using System.Security.Claims;
 
 namespace GroupFlow.Controllers;
 
@@ -33,31 +34,18 @@ public class CourseSessionController : Controller
     // MY COURSES
     // Viser kursene studenten har blitt med i
     // --------------------------------------------------
-    [HttpGet]
-    public IActionResult MyCourses()
-    {
-        var courseMemberId =
-            HttpContext.Session.GetInt32("CourseMemberId");
+    
+[HttpGet]
+public IActionResult MyCourses()
+{
+    var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
-        if (courseMemberId == null)
-        {
-            return RedirectToAction(nameof(Join));
-        }
+    var courses = _context.CourseSessions
+        .Where(c => c.Members.Any(m => m.UserId == currentUserId))
+        .ToList();
 
-        var currentMember =
-            _context.CourseMembers.Find(courseMemberId.Value);
-
-        if (currentMember == null)
-        {
-            return RedirectToAction(nameof(Join));
-        }
-
-        var courses = _context.CourseSessions
-            .Where(c => c.Members.Any(m => m.Email == currentMember.Email))
-            .ToList();
-
-        return View(courses);
-    }
+    return View(courses);
+}
 
 
     // --------------------------------------------------
@@ -86,6 +74,7 @@ public class CourseSessionController : Controller
 
         // Genererer Join Code automatisk
         courseSession.JoinCode = JoinCodeGenerator.Generate();
+        courseSession.OwnerUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
         _context.CourseSessions.Add(courseSession);
         _context.SaveChanges();
@@ -141,9 +130,11 @@ public class CourseSessionController : Controller
 
         // Sjekker om denne e-posten allerede
         // er registrert i dette kurset
+        var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
         bool alreadyMember = _context.CourseMembers.Any(m =>
             m.CourseSessionId == courseSession.Id &&
-            m.Email.ToLower() == email);
+            m.UserId == currentUserId);
 
         if (alreadyMember)
         {
@@ -156,15 +147,14 @@ public class CourseSessionController : Controller
         {
             Name = name,
             Email = email,
-            CourseSessionId = courseSession.Id
+            CourseSessionId = courseSession.Id,
+            UserId = User.FindFirstValue(ClaimTypes.NameIdentifier)
         };
 
         // Lagrer medlemmet i databasen
         _context.CourseMembers.Add(member);
         _context.SaveChanges();
 
-        // Husker hvilken student som bruker applikasjonen
-        HttpContext.Session.SetInt32("CourseMemberId", member.Id);
 
         // Sender studenten til My Courses
         return RedirectToAction(nameof(MyCourses));
@@ -206,6 +196,11 @@ public class CourseSessionController : Controller
             return NotFound();
         }
 
+        if (courseSession.OwnerUserId != User.FindFirstValue(ClaimTypes.NameIdentifier))
+        {
+            return Forbid();
+        }
+
         return View(courseSession);
     }
 
@@ -233,6 +228,11 @@ public class CourseSessionController : Controller
         if (existingCourse == null)
         {
             return NotFound();
+        }
+        
+        if (existingCourse.OwnerUserId != User.FindFirstValue(ClaimTypes.NameIdentifier))
+        {
+            return Forbid();
         }
 
         // Oppdaterer bare feltene som skal kunne redigeres.
@@ -262,6 +262,11 @@ public class CourseSessionController : Controller
         if (courseSession == null)
         {
             return NotFound();
+        }
+        
+        if (courseSession.OwnerUserId != User.FindFirstValue(ClaimTypes.NameIdentifier))
+        {
+            return Forbid();
         }
 
         _context.CourseSessions.Remove(courseSession);

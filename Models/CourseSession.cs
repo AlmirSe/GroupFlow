@@ -6,6 +6,8 @@ public class CourseSession
 {
     public int Id { get; set; }
 
+    public string? OwnerUserId { get; set; }
+
     [Required(ErrorMessage = "Course name is required.")]
     [StringLength(100, ErrorMessage = "Course name cannot exceed 100 characters.")]
     public string CourseName { get; set; } = string.Empty;

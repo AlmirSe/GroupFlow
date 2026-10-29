@@ -36,6 +36,9 @@ namespace GroupFlow.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("UserId")
+                        .HasColumnType("TEXT");
+
                     b.HasKey("Id");
 
                     b.HasIndex("CourseSessionId");
@@ -56,6 +59,9 @@ namespace GroupFlow.Migrations
 
                     b.Property<string>("JoinCode")
                         .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("OwnerUserId")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Semester")
