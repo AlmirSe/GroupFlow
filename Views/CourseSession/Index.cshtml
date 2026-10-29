@@ -1,7 +1,9 @@
 @model IEnumerable<GroupFlow.Models.CourseSession>
+@using System.Security.Claims
 
 @{
     ViewData["Title"] = "Course Sessions";
+    var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 }
 
 <div class="page-header">
@@ -90,12 +92,16 @@
                                     Groups
                                 </a>
 
+                                @if (session.OwnerUserId != null && session.OwnerUserId == currentUserId)
+                                {
+
                                 <a asp-controller="CourseSession"
                                    asp-action="Edit"
                                    asp-route-id="@session.Id"
                                    class="btn btn-primary btn-sm">
                                     Edit
                                 </a>
+                                
 
                                 <form asp-controller="CourseSession"
                                       asp-action="Delete"
@@ -111,6 +117,7 @@
                                         Delete
                                     </button>
                                 </form>
+                                }
 
                             </td>
                         </tr>
