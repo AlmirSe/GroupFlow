@@ -1,3 +1,4 @@
+
 using System.ComponentModel.DataAnnotations;
 
 namespace GroupFlow.Models;
@@ -5,6 +6,8 @@ namespace GroupFlow.Models;
 public class StudentGroup
 {
     public int Id { get; set; }
+
+    public string? OwnerUserId { get; set; }
 
     [Required(ErrorMessage = "Group name is required.")]
     [StringLength(100, ErrorMessage = "Group name cannot exceed 100 characters.")]

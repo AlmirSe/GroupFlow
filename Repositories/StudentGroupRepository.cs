@@ -75,7 +75,16 @@ public class StudentGroupRepository : IStudentGroupRepository
     // --------------------------------------------------
     public async Task UpdateAsync(StudentGroup studentGroup)
     {
-        _context.StudentGroups.Update(studentGroup);
+        var existingGroup = await _context.StudentGroups
+        .FindAsync(studentGroup.Id);
+
+        if (existingGroup == null)
+        {
+            throw new InvalidOperationException(
+                $"StudentGroup with ID {studentGroup.Id} not found.");
+        }
+        existingGroup.GroupName = studentGroup.GroupName;
+        existingGroup.ProjectTopic = studentGroup.ProjectTopic;
         await _context.SaveChangesAsync();
     }
 

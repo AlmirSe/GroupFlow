@@ -190,6 +190,11 @@
                                         Join a course first
                                     </span>
                                 }
+                                @if (group.OwnerUserId != null &&
+                                group.OwnerUserId == (string?)ViewBag.CurrentUserId)
+                                
+                                {
+                                
 
                                 <a asp-action="Edit"
                                    asp-route-id="@group.Id"
@@ -214,6 +219,7 @@
                                     </button>
 
                                 </form>
+                                }
 
                             </td>
 

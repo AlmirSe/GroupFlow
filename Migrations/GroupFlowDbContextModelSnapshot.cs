@@ -28,10 +28,12 @@ namespace GroupFlow.Migrations
 
                     b.Property<string>("Email")
                         .IsRequired()
+                        .HasMaxLength(150)
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Name")
                         .IsRequired()
+                        .HasMaxLength(100)
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
@@ -126,6 +128,9 @@ namespace GroupFlow.Migrations
                     b.Property<string>("GroupName")
                         .IsRequired()
                         .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("OwnerUserId")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("ProjectTopic")

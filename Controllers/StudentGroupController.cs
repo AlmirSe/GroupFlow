@@ -4,6 +4,7 @@ using GroupFlow.Data;
 using GroupFlow.Models;
 using GroupFlow.Repositories;
 using GroupFlow.ViewModels;
+using Microsoft.AspNetCore.Identity;
 
 namespace GroupFlow.Controllers;
 
@@ -13,15 +14,18 @@ public class StudentGroupController : Controller
     private readonly IStudentGroupRepository _repository;
     private readonly GroupFlowDbContext _context;
     private readonly ILogger<StudentGroupController> _logger;
+    private readonly UserManager<IdentityUser> _userManager;
 
     public StudentGroupController(
         IStudentGroupRepository repository,
         GroupFlowDbContext context,
-        ILogger<StudentGroupController> logger)
+        ILogger<StudentGroupController> logger,
+        UserManager<IdentityUser> userManager)
     {
         _repository = repository;
         _context = context;
         _logger = logger;
+        _userManager = userManager;
     }
 
     // --------------------------------------------------
@@ -66,6 +70,7 @@ public class StudentGroupController : Controller
             GroupNameSearch = groupNameSearch,
             ProjectTopicSearch = projectTopicSearch
         };
+        ViewBag.CurrentUserId = _userManager.GetUserId(User);
 
         return View(viewModel);
     }
@@ -101,6 +106,8 @@ public class StudentGroupController : Controller
 
         try
         {
+            studentGroup.OwnerUserId =
+            _userManager.GetUserId(User);
             await _repository.AddAsync(studentGroup);
 
             _logger.LogInformation(
@@ -150,6 +157,16 @@ public class StudentGroupController : Controller
             return NotFound();
         }
 
+        if (studentGroup.OwnerUserId != _userManager.GetUserId(User))
+        {
+            _logger.LogWarning(
+                "User {UserId} attempted to edit student group {GroupId} without permission.",
+                _userManager.GetUserId(User),
+                id);
+
+            return Forbid();
+        }
+
         return View(studentGroup);
     }
 
@@ -161,6 +178,27 @@ public class StudentGroupController : Controller
     public async Task<IActionResult> Edit(
         StudentGroup studentGroup)
     {
+        var existingGroup = await _repository.GetByIdAsync(studentGroup.Id);
+
+        if (existingGroup == null)
+        {
+            _logger.LogWarning(
+                "Student group {GroupId} was not found for editing.",
+                studentGroup.Id);
+
+            return NotFound();
+        }
+
+        if (existingGroup.OwnerUserId != _userManager.GetUserId(User))
+        {
+            _logger.LogWarning(
+                "User {UserId} attempted to edit student group {GroupId} without permission.",
+                _userManager.GetUserId(User),
+                studentGroup.Id);
+
+            return Forbid();
+        }
+
         if (!ModelState.IsValid)
         {
             return View(studentGroup);
@@ -214,6 +252,15 @@ public class StudentGroupController : Controller
                 id);
 
             return NotFound();
+        }
+        if (studentGroup.OwnerUserId != _userManager.GetUserId(User))
+        {
+            _logger.LogWarning(
+                "User {UserId} attempted to delete student group {GroupId} without permission.",
+                _userManager.GetUserId(User),
+                id);
+
+            return Forbid();
         }
 
         var courseSessionId =
