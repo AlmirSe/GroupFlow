@@ -94,56 +94,101 @@ public class StudentGroupController : Controller
     // --------------------------------------------------
     // CREATE - POST
     // --------------------------------------------------
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create(
-        StudentGroup studentGroup)
+   
+[HttpPost]
+[ValidateAntiForgeryToken]
+public async Task<IActionResult> Create(
+    StudentGroup studentGroup)
+{
+    if (!ModelState.IsValid)
     {
-        if (!ModelState.IsValid)
+        ViewBag.CourseSessionId = studentGroup.CourseSessionId;
+
+        _logger.LogWarning(
+            "Invalid data when creating a student group.");
+
+        return View(studentGroup);
+    }
+
+    try
+    {
+        var currentUserId = _userManager.GetUserId(User);
+
+        // Find the logged-in user's membership in this course.
+        var courseMemberId = await _context.CourseMembers
+            .Where(m => m.CourseSessionId == studentGroup.CourseSessionId &&
+                        m.UserId == currentUserId)
+            .Select(m => (int?)m.Id)
+            .FirstOrDefaultAsync();
+
+        // User must belong to the course.
+        if (courseMemberId == null)
         {
-            ViewBag.CourseSessionId =
-                studentGroup.CourseSessionId;
-
-            _logger.LogWarning(
-                "Invalid data when creating a student group.");
-
-            return View(studentGroup);
-        }
-
-        try
-        {
-            studentGroup.OwnerUserId =
-            _userManager.GetUserId(User);
-            await _repository.AddAsync(studentGroup);
-
-            _logger.LogInformation(
-                "Student group {GroupId} was created.",
-                studentGroup.Id);
-
-            return RedirectToAction(
-                nameof(Index),
-                new
-                {
-                    courseSessionId =
-                        studentGroup.CourseSessionId
-                });
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(
-                ex,
-                "An error occurred while creating a student group.");
-
             ModelState.AddModelError(
                 "",
-                "Unable to create the group. Please try again.");
+                "You must join the course before creating a group.");
 
-            ViewBag.CourseSessionId =
-                studentGroup.CourseSessionId;
-
+            ViewBag.CourseSessionId = studentGroup.CourseSessionId;
             return View(studentGroup);
         }
+
+        // User can only belong to one group per course.
+        var alreadyHasGroup =
+            await _repository.MemberHasGroupInCourseAsync(
+                courseMemberId.Value,
+                studentGroup.CourseSessionId);
+
+        if (alreadyHasGroup)
+        {
+            ModelState.AddModelError(
+                "",
+                "You can only create or join one group per course.");
+
+            ViewBag.CourseSessionId = studentGroup.CourseSessionId;
+            return View(studentGroup);
+        }
+
+        // Set the group owner.
+        studentGroup.OwnerUserId = currentUserId;
+
+        // Create the group.
+        await _repository.AddAsync(studentGroup);
+
+        // Automatically add the creator as a group member.
+        var membership = new GroupMembership
+        {
+            CourseMemberId = courseMemberId.Value,
+            StudentGroupId = studentGroup.Id
+        };
+
+        await _repository.AddMembershipAsync(membership);
+
+        _logger.LogInformation(
+            "Student group {GroupId} was created.",
+            studentGroup.Id);
+
+        return RedirectToAction(
+            nameof(Index),
+            new
+            {
+                courseSessionId = studentGroup.CourseSessionId
+            });
     }
+    catch (Exception ex)
+    {
+        _logger.LogError(
+            ex,
+            "An error occurred while creating a student group.");
+
+        ModelState.AddModelError(
+            "",
+            "Unable to create the group. Please try again.");
+
+        ViewBag.CourseSessionId = studentGroup.CourseSessionId;
+
+        return View(studentGroup);
+    }
+}
 
     // --------------------------------------------------
     // EDIT - GET

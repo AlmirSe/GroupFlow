@@ -79,6 +79,24 @@ public IActionResult MyCourses()
         _context.CourseSessions.Add(courseSession);
         _context.SaveChanges();
 
+        // Automatically add the course creator as a member.
+
+        var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        var user = _context.Users.FirstOrDefault(u => u.Id == currentUserId);
+
+        if (user != null)
+        {
+            var member = new CourseMember
+            {
+                Name = user.UserName ?? "Course Owner",
+                Email = user.Email ?? "",
+                CourseSessionId = courseSession.Id,
+                UserId = currentUserId
+            };
+
+            _context.CourseMembers.Add(member);
+            _context.SaveChanges();
+        }
         return RedirectToAction(nameof(Index));
     }
 
