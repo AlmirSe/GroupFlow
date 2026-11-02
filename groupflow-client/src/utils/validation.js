@@ -1,0 +1,34 @@
+// client-side validation rules,
+// Each validator takes the form values and returns { fieldName: "error message" }.
+// empty object means the form is valid.
+// NOTE: The API validates the same rules again on the server; the client
+// check only gives the user fast feedback.
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+/** Removes fields without an error so the result only contains real errors. */
+function compact(errors) {
+  return Object.fromEntries(Object.entries(errors).filter(([, message]) => message))
+}
+
+export function validateLogin({ email, password }) {
+  return compact({
+    email: !EMAIL_PATTERN.test(email.trim()) ? 'Please enter a valid email address.' : null,
+    password: !password ? 'Password is required.' : null,
+  })
+}
+
+export function validateRegister({ email, password, confirmPassword }) {
+  // Same password rules as ASP.NET Identity in Subapp 1.
+  let passwordError = null
+  if (password.length < 6) passwordError = 'Password must be at least 6 characters.'
+  else if (!/[A-Z]/.test(password)) passwordError = 'Password must contain an uppercase letter.'
+  else if (!/[a-z]/.test(password)) passwordError = 'Password must contain a lowercase letter.'
+  else if (!/\d/.test(password)) passwordError = 'Password must contain a digit.'
+
+  return compact({
+    email: !EMAIL_PATTERN.test(email.trim()) ? 'Please enter a valid email address.' : null,
+    password: passwordError,
+    confirmPassword: confirmPassword !== password ? 'Passwords do not match.' : null,
+  })
+}
