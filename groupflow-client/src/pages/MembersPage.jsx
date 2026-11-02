@@ -24,7 +24,7 @@ export function MembersPage() {
 
   const { data, loading, error, reload } = useAsync(loadMembersAndCourses)
   const members = data?.members
-  const courses = data?.courses ?? []
+  const courses = useMemo(() => data?.courses ?? [], [data])
 
   // Look up a course name from its id, for the table.
   const courseNameById = useMemo(
