@@ -638,4 +638,18 @@ textarea.control { resize: vertical; }
   .table td { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; border: 0; }
   .table td[data-label]::before { content: attr(data-label); color: var(--text-muted); font-weight: 600; }
   .table td.actions-cell { justify-content: flex-end; padding-top: 10px; }
+
+  
+  /* Logged-in user info wraps onto its own lines instead of overflowing */
+  .nav-user {
+    margin: 8px 0 0;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+
+  /* Long emails and names may break instead of making the page too wide */
+  .table td { overflow-wrap: anywhere; }
+
+  
 }
