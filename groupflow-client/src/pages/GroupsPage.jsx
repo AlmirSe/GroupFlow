@@ -4,30 +4,40 @@ import { useAuth } from '../hooks/useAuth'
 import { useAsync } from '../hooks/useAsync'
 import { useDebounce } from '../hooks/useDebounce'
 import { getCourse } from '../services/courseService'
-import { getGroups, deleteGroup } from '../services/groupService'
+import { getGroups, deleteGroup, joinGroup, leaveGroup } from '../services/groupService'
+import { getMembers } from '../services/memberService'
+import { MAX_GROUP_MEMBERS } from '../services/config'
 import { PageHeader } from '../components/PageHeader'
 import { LoadingState } from '../components/LoadingState'
 import { ErrorState } from '../components/ErrorState'
 import { EmptyState } from '../components/EmptyState'
 import { ConfirmDialog } from '../components/ConfirmDialog'
 import { Alert } from '../components/Alert'
+import { CapacityBar } from '../components/CapacityBar'
 import { formatSemester } from '../utils/semesters'
 
 /** All groups in one course: /courses/:courseId/groups */
 export function GroupsPage() {
   const { courseId } = useParams()
-  const { isAdmin } = useAuth()
+  const { user, isAdmin } = useAuth()
 
   // Success message sent from the group form after create/edit.
   const location = useLocation()
   const [successMessage, setSuccessMessage] = useState(location.state?.message ?? null)
+  const [actionError, setActionError] = useState(null)
 
   // The course, for the page title.
   const loadCourse = useCallback(() => getCourse(courseId), [courseId])
   const courseState = useAsync(loadCourse)
 
-  // Multi-parameter search, done on the SERVER:
-  // GET /api/StudentGroups?courseSessionId=1&groupName=...&projectTopic=...
+  // Find "me": the course member in this course with the same email as the logged-in user.
+  const loadMyMember = useCallback(async () => {
+    const members = await getMembers()
+    return members.find((m) => m.courseSessionId === Number(courseId) && m.email === user.email) ?? null
+  }, [courseId, user.email])
+  const { data: myMember, loading: myMemberLoading } = useAsync(loadMyMember)
+
+  // Multi-parameter search, done on the SERVER.
   const [search, setSearch] = useState('')
   const [topic, setTopic] = useState('')
   const debouncedSearch = useDebounce(search)
@@ -39,21 +49,46 @@ export function GroupsPage() {
   )
   const { data: groups, loading, error, reload } = useAsync(loadGroups)
 
+  // The group I am in (if any) in this course.
+  const myGroup = groups?.find((g) => g.members.some((m) => m.id === myMember?.id))
+
+  // Join or leave a group. The SERVER checks the domain rules
+  // (same course, one group per course, max 5) and returns an error if a rule is broken.
+  const [busyGroupId, setBusyGroupId] = useState(null)
+
+  const toggleMembership = async (group, isMine) => {
+    setBusyGroupId(group.id)
+    setActionError(null)
+    try {
+      if (isMine) {
+        await leaveGroup(group.id, myMember.id)
+        setSuccessMessage(`You left "${group.groupName}".`)
+      } else {
+        await joinGroup(group.id, myMember.id)
+        setSuccessMessage(`You joined "${group.groupName}"!`)
+      }
+      await reload()
+    } catch (err) {
+      setActionError(err.message)
+    } finally {
+      setBusyGroupId(null)
+    }
+  }
+
   // Delete flow (teachers only).
   const [pendingDelete, setPendingDelete] = useState(null)
   const [deleting, setDeleting] = useState(false)
-  const [deleteError, setDeleteError] = useState(null)
 
   const confirmDelete = async () => {
     setDeleting(true)
-    setDeleteError(null)
+    setActionError(null)
     try {
       await deleteGroup(pendingDelete.id)
       setSuccessMessage(`"${pendingDelete.groupName}" was deleted.`)
       setPendingDelete(null)
       await reload()
     } catch (err) {
-      setDeleteError(err.message)
+      setActionError(err.message)
       setPendingDelete(null)
     } finally {
       setDeleting(false)
@@ -77,18 +112,29 @@ export function GroupsPage() {
       <PageHeader
         eyebrow={course ? `${course.courseName} · ${formatSemester(course.semester)}` : 'Groups'}
         title="Groups"
-        description="Find a group for your project, or create a new one."
+        description={
+          myGroup
+            ? `You are in "${myGroup.groupName}". Leave it first if you want to switch group.`
+            : 'Find a group with free spots, or create a new one.'
+        }
         actions={
           <Link to={`/courses/${courseId}/groups/new`} className="btn btn-primary">+ New group</Link>
         }
       />
 
+      {/* Students who are not registered in this course cannot join groups */}
+      {!isAdmin && !myMemberLoading && !myMember && (
+        <Alert type="info" title="You are not registered in this course">
+          Ask your teacher to add you with the email {user.email} to join a group.
+        </Alert>
+      )}
+
       {successMessage && (
         <Alert type="success" onClose={() => setSuccessMessage(null)}>{successMessage}</Alert>
       )}
-      {deleteError && (
-        <Alert type="error" title="Could not delete group" onClose={() => setDeleteError(null)}>
-          {deleteError}
+      {actionError && (
+        <Alert type="error" title="That did not work" onClose={() => setActionError(null)}>
+          {actionError}
         </Alert>
       )}
 
@@ -133,33 +179,73 @@ export function GroupsPage() {
 
       {groups && groups.length > 0 && (
         <div className="card-grid">
-          {groups.map((group) => (
-            <article key={group.id} className="card group-card">
-              <h3>{group.groupName}</h3>
-              <p className="muted">{group.projectTopic}</p>
+          {groups.map((group) => {
+            const isMine = group.id === myGroup?.id
+            const isFull = group.memberCount >= MAX_GROUP_MEMBERS
 
-              {/* Only teachers can edit and delete groups */}
-              {isAdmin && (
-                <div className="card-actions">
-                  <Link to={`/groups/${group.id}/edit`} className="btn btn-ghost btn-sm">Edit</Link>
-                  <button
-                    type="button"
-                    className="btn btn-danger-ghost btn-sm"
-                    onClick={() => setPendingDelete(group)}
-                  >
-                    Delete
-                  </button>
+            return (
+              <article key={group.id} className={`card group-card ${isMine ? 'group-card-mine' : ''}`}>
+                <div className="group-card-top">
+                  <h3>{group.groupName}</h3>
+                  {/* Three possible badges: mine, full or open */}
+                  {isMine ? (
+                    <span className="badge badge-primary">Your group</span>
+                  ) : (
+                    <span className={`badge ${isFull ? 'badge-danger' : 'badge-success'}`}>
+                      {isFull ? 'Full' : 'Open'}
+                    </span>
+                  )}
                 </div>
-              )}
-            </article>
-          ))}
+
+                <p className="muted">{group.projectTopic}</p>
+                <CapacityBar count={group.memberCount} max={MAX_GROUP_MEMBERS} />
+
+                {group.members.length > 0 && (
+                  <ul className="member-chips">
+                    {group.members.map((m) => (
+                      <li key={m.id} title={m.email}>{m.name}</li>
+                    ))}
+                  </ul>
+                )}
+
+                <div className="card-actions">
+                  {/* Students registered in the course can join or leave */}
+                  {myMember && (
+                    <button
+                      type="button"
+                      className={`btn btn-sm ${isMine ? 'btn-secondary' : 'btn-primary'}`}
+                      disabled={busyGroupId === group.id || (!isMine && (isFull || Boolean(myGroup)))}
+                      title={!isMine && myGroup ? 'You are already in a group in this course' : undefined}
+                      onClick={() => toggleMembership(group, isMine)}
+                    >
+                      {busyGroupId === group.id ? 'Please wait…' : isMine ? 'Leave group' : 'Join group'}
+                    </button>
+                  )}
+
+                  {/* Only teachers can edit and delete groups */}
+                  {isAdmin && (
+                    <>
+                      <Link to={`/groups/${group.id}/edit`} className="btn btn-ghost btn-sm">Edit</Link>
+                      <button
+                        type="button"
+                        className="btn btn-danger-ghost btn-sm"
+                        onClick={() => setPendingDelete(group)}
+                      >
+                        Delete
+                      </button>
+                    </>
+                  )}
+                </div>
+              </article>
+            )
+          })}
         </div>
       )}
 
       <ConfirmDialog
         open={pendingDelete !== null}
         title="Delete group?"
-        message={`"${pendingDelete?.groupName}" will be permanently deleted. Its members will be without a group.`}
+        message={`"${pendingDelete?.groupName}" will be permanently deleted. Its ${pendingDelete?.memberCount ?? 0} member(s) will be without a group.`}
         busy={deleting}
         onConfirm={confirmDelete}
         onCancel={() => setPendingDelete(null)}

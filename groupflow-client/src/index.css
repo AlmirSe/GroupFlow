@@ -498,6 +498,56 @@ a:hover { text-decoration: underline; }
 textarea.control { resize: vertical; }
 
 
+/* ---------- Group membership ---------- */
+
+.badge-success { background: #e3f6ee; color: #16845a; }
+.badge-danger { background: #fde8e8; color: var(--danger); }
+
+.group-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+/* Highlight the group the student is in */
+.group-card-mine { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary), var(--shadow); }
+
+.capacity { display: flex; align-items: center; gap: 10px; }
+
+.capacity-track {
+  flex: 1;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--surface-muted);
+  overflow: hidden;
+}
+
+.capacity-fill { height: 100%; border-radius: inherit; transition: width 0.3s; }
+.capacity-ok { background: #16845a; }
+.capacity-almost { background: #a86200; }
+.capacity-full { background: var(--danger); }
+
+.capacity-label { font-size: 0.82rem; font-weight: 700; color: var(--text-muted); white-space: nowrap; }
+
+.member-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.member-chips li {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--surface-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+
 /* ---------- Small screens (mobile) ---------- */
 
 @media (max-width: 760px) {
