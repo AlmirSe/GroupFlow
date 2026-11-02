@@ -66,3 +66,18 @@ export function validateGroup({ groupName, projectTopic }) {
         : null,
   })
 }
+
+
+export function validateMember({ name, email, courseSessionId }) {
+  const trimmedName = name.trim()
+
+  return compact({
+    name: !trimmedName
+      ? 'Name is required.'
+      : trimmedName.length > 100
+        ? 'Name cannot exceed 100 characters.'
+        : null,
+    email: !EMAIL_PATTERN.test(email.trim()) ? 'Please enter a valid email address.' : null,
+    courseSessionId: !courseSessionId ? 'Please choose a course.' : null,
+  })
+}

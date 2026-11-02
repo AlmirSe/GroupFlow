@@ -6,6 +6,8 @@ import { CoursesPage } from './pages/CoursesPage'
 import { CourseFormPage } from './pages/CourseFormPage'
 import { GroupsPage } from './pages/GroupsPage'
 import { GroupFormPage } from './pages/GroupFormPage'
+import { MembersPage } from './pages/MembersPage'
+import { MemberFormPage } from './pages/MemberFormPage'
 import { LoginPage } from './pages/LoginPage'
 import { RegisterPage } from './pages/RegisterPage'
 import { NotFoundPage } from './pages/NotFoundPage'
@@ -31,6 +33,9 @@ export default function App() {
             <Route path="courses/new" element={<CourseFormPage />} />
             <Route path="courses/:id/edit" element={<CourseFormPage />} />
             <Route path="groups/:id/edit" element={<GroupFormPage />} />
+            <Route path="members" element={<MembersPage />} />
+            <Route path="members/new" element={<MemberFormPage />} />
+            <Route path="members/:id/edit" element={<MemberFormPage />} />
           </Route>
 
           <Route path="*" element={<NotFoundPage />} />

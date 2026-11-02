@@ -41,6 +41,7 @@ export function Layout() {
                     <nav className={`nav ${menuOpen ? 'nav-open' : ''}`}>
             <NavLink to="/" end onClick={closeMenu}>Dashboard</NavLink>
             <NavLink to="/courses" onClick={closeMenu}>Courses</NavLink>
+            {isAdmin && <NavLink to="/members" onClick={closeMenu}>Members</NavLink>}
 
             {/* Conditional rendering: different content when logged in or not */}
             <div className="nav-user">
