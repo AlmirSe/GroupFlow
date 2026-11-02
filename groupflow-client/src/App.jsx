@@ -4,6 +4,7 @@ import { ProtectedRoute } from './components/ProtectedRoute'
 import DashboardPage from './pages/DashboardPage'
 import { CoursesPage } from './pages/CoursesPage'
 import { CourseFormPage } from './pages/CourseFormPage'
+import { GroupsPage } from './pages/GroupsPage'
 import { LoginPage } from './pages/LoginPage'
 import { RegisterPage } from './pages/RegisterPage'
 import { NotFoundPage } from './pages/NotFoundPage'
@@ -21,6 +22,7 @@ export default function App() {
         <Route element={<Layout />}>
           <Route index element={<DashboardPage />} />
           <Route path="courses" element={<CoursesPage />} />
+                    <Route path="courses/:courseId/groups" element={<GroupsPage />} />
 
           {/* Only for teachers (Admin role) */}
           <Route element={<ProtectedRoute requireAdmin />}>

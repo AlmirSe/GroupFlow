@@ -455,6 +455,46 @@ a:hover { text-decoration: underline; }
 .alert-success { background: #e3f6ee; color: #16845a; }
 
 
+/* ---------- Cards (groups) ---------- */
+
+.back-link {
+  display: inline-block;
+  margin-bottom: 12px;
+  color: var(--text-muted);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.card {
+  padding: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.group-card { display: flex; flex-direction: column; gap: 8px; }
+.group-card h3 { margin: 0; }
+.group-card p { margin: 0; }
+
+.card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 8px;
+}
+
+.actions-cell .btn + .btn,
+.actions-cell .btn + a { margin-left: 4px; }
+
+
 /* ---------- Small screens (mobile) ---------- */
 
 @media (max-width: 760px) {

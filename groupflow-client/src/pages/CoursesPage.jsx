@@ -149,7 +149,7 @@ export function CoursesPage() {
                   <th>Course</th>
                   <th>Semester</th>
                   <th>Join code</th>
-                  {isAdmin && <th className="text-right">Actions</th>}
+                  <th className="text-right">Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -158,20 +158,25 @@ export function CoursesPage() {
                     <td data-label="Course"><strong>{course.courseName}</strong></td>
                     <td data-label="Semester">{formatSemester(course.semester)}</td>
                     <td data-label="Join code"><code className="join-code">{course.joinCode}</code></td>
-                    {isAdmin && (
-                      <td className="text-right actions-cell">
-                                                <Link to={`/courses/${course.id}/edit`} className="btn btn-ghost btn-sm">
-                          Edit
-                        </Link>
-                        <button
-                          type="button"
-                          className="btn btn-danger-ghost btn-sm"
-                          onClick={() => setPendingDelete(course)}
-                        >
-                          Delete
-                        </button>
-                      </td>
-                    )}
+                                        <td className="text-right actions-cell">
+                      <Link to={`/courses/${course.id}/groups`} className="btn btn-secondary btn-sm">
+                        Groups
+                      </Link>
+                      {isAdmin && (
+                        <>
+                          <Link to={`/courses/${course.id}/edit`} className="btn btn-ghost btn-sm">
+                            Edit
+                          </Link>
+                          <button
+                            type="button"
+                            className="btn btn-danger-ghost btn-sm"
+                            onClick={() => setPendingDelete(course)}
+                          >
+                            Delete
+                          </button>
+                        </>
+                      )}
+                    </td>
                   </tr>
                 ))}
               </tbody>
