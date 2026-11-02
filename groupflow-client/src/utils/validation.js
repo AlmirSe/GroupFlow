@@ -47,3 +47,22 @@ export function validateCourse({ courseName, semester }) {
     semester: !/^\d{4}[HV]$/.test(semester) ? 'Please choose a semester.' : null,
   })
 }
+
+
+export function validateGroup({ groupName, projectTopic }) {
+  const name = groupName.trim()
+  const topic = projectTopic.trim()
+
+  return compact({
+    groupName: !name
+      ? 'Group name is required.'
+      : name.length > 100
+        ? 'Group name cannot exceed 100 characters.'
+        : null,
+    projectTopic: !topic
+      ? 'Project topic is required.'
+      : topic.length > 200
+        ? 'Project topic cannot exceed 200 characters.'
+        : null,
+  })
+}

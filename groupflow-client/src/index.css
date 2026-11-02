@@ -495,6 +495,9 @@ a:hover { text-decoration: underline; }
 .actions-cell .btn + a { margin-left: 4px; }
 
 
+textarea.control { resize: vertical; }
+
+
 /* ---------- Small screens (mobile) ---------- */
 
 @media (max-width: 760px) {
