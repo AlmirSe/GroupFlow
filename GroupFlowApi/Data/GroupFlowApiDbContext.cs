@@ -1,10 +1,11 @@
-
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using GroupFlowApi.Models;
 
 namespace GroupFlowApi.Data;
 
-public class GroupFlowApiDbContext : DbContext
+public class GroupFlowApiDbContext : IdentityDbContext<IdentityUser>
 {
     public GroupFlowApiDbContext(
         DbContextOptions<GroupFlowApiDbContext> options)

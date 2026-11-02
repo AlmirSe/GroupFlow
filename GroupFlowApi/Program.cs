@@ -1,20 +1,29 @@
+
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using GroupFlowApi.Data;
 using GroupFlowApi.Repositories;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add controllers
+// API controllers
 builder.Services.AddControllers();
 
-// Add SQLite database
+// SQLite database
 builder.Services.AddDbContext<GroupFlowApiDbContext>(options =>
     options.UseSqlite("Data Source=groupflowapi.db"));
 
-// Register Repository Pattern
+// Repository Pattern
 builder.Services.AddScoped<IStudentGroupRepository, StudentGroupRepository>();
 
-// Allow React frontend on ports 5173 and 5174
+// Identity authentication with bearer tokens
+builder.Services.AddAuthorization();
+
+builder.Services
+    .AddIdentityApiEndpoints<IdentityUser>()
+    .AddEntityFrameworkStores<GroupFlowApiDbContext>();
+
+// Allow React frontend
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("ReactFrontend", policy =>
@@ -37,13 +46,24 @@ if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
-
-app.UseHttpsRedirection();
+else
+{
+    // Require HTTPS outside development
+    app.UseHttpsRedirection();
+}
 
 // Enable CORS
 app.UseCors("ReactFrontend");
 
-// Map API controllers
+// Authentication must run before authorization
+app.UseAuthentication();
+app.UseAuthorization();
+
+// Identity endpoints
+app.MapGroup("/api/auth").MapIdentityApi<IdentityUser>();
+
+// API controllers
 app.MapControllers();
 
 app.Run();
+

@@ -1,3 +1,5 @@
+
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using GroupFlowApi.DTOs;
 using GroupFlowApi.Models;
@@ -7,6 +9,7 @@ namespace GroupFlowApi.Controllers;
 
 [Route("api/[controller]")]
 [ApiController]
+[Authorize]
 public class StudentGroupsController : ControllerBase
 {
     private readonly IStudentGroupRepository _repository;
@@ -63,7 +66,7 @@ public class StudentGroupsController : ControllerBase
 
         if (group == null)
         {
-            return NotFound();
+            return NotFound("Group not found.");
         }
 
         return Ok(ToDto(group));
@@ -74,6 +77,11 @@ public class StudentGroupsController : ControllerBase
     public async Task<ActionResult<StudentGroupDto>> CreateStudentGroup(
         [FromBody] SaveStudentGroupDto dto)
     {
+        if (!ModelState.IsValid)
+        {
+            return ValidationProblem(ModelState);
+        }
+
         if (!await _repository.CourseExistsAsync(dto.CourseSessionId))
         {
             return BadRequest("The selected course does not exist.");
@@ -104,11 +112,16 @@ public class StudentGroupsController : ControllerBase
         int id,
         [FromBody] SaveStudentGroupDto dto)
     {
+        if (!ModelState.IsValid)
+        {
+            return ValidationProblem(ModelState);
+        }
+
         var existingGroup = await _repository.GetByIdAsync(id);
 
         if (existingGroup == null)
         {
-            return NotFound();
+            return NotFound("Group not found.");
         }
 
         if (existingGroup.CourseSessionId != dto.CourseSessionId)
@@ -137,7 +150,7 @@ public class StudentGroupsController : ControllerBase
 
         if (group == null)
         {
-            return NotFound();
+            return NotFound("Group not found.");
         }
 
         await _repository.DeleteAsync(group);
@@ -155,6 +168,11 @@ public class StudentGroupsController : ControllerBase
         int groupId,
         [FromBody] JoinGroupRequest request)
     {
+        if (request.CourseMemberId <= 0)
+        {
+            return BadRequest("A valid course member ID is required.");
+        }
+
         var group = await _repository.GetByIdAsync(groupId);
 
         if (group == null)
@@ -249,3 +267,4 @@ public class JoinGroupRequest
 {
     public int CourseMemberId { get; set; }
 }
+
