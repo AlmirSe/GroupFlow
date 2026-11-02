@@ -3,6 +3,7 @@ import { Layout } from './components/Layout'
 import { ProtectedRoute } from './components/ProtectedRoute'
 import DashboardPage from './pages/DashboardPage'
 import { CoursesPage } from './pages/CoursesPage'
+import { CourseFormPage } from './pages/CourseFormPage'
 import { LoginPage } from './pages/LoginPage'
 import { RegisterPage } from './pages/RegisterPage'
 import { NotFoundPage } from './pages/NotFoundPage'
@@ -20,6 +21,13 @@ export default function App() {
         <Route element={<Layout />}>
           <Route index element={<DashboardPage />} />
           <Route path="courses" element={<CoursesPage />} />
+
+          {/* Only for teachers (Admin role) */}
+          <Route element={<ProtectedRoute requireAdmin />}>
+            <Route path="courses/new" element={<CourseFormPage />} />
+            <Route path="courses/:id/edit" element={<CourseFormPage />} />
+          </Route>
+
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Route>

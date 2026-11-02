@@ -433,6 +433,28 @@ a:hover { text-decoration: underline; }
 }
 
 
+/* ---------- Form pages ---------- */
+
+.form-page { max-width: 620px; }
+
+.form-card {
+  padding: 28px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.alert-success { background: #e3f6ee; color: #16845a; }
+
+
 /* ---------- Small screens (mobile) ---------- */
 
 @media (max-width: 760px) {

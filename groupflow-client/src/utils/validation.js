@@ -32,3 +32,18 @@ export function validateRegister({ email, password, confirmPassword }) {
     confirmPassword: confirmPassword !== password ? 'Passwords do not match.' : null,
   })
 }
+
+
+export function validateCourse({ courseName, semester }) {
+  const name = courseName.trim()
+  let nameError = null
+  if (!name) nameError = 'Course name is required.'
+  else if (name.length < 2) nameError = 'Course name must be at least 2 characters.'
+  else if (name.length > 100) nameError = 'Course name cannot exceed 100 characters.'
+
+  return compact({
+    courseName: nameError,
+    // OsloMet format: year + H (autumn) or V (spring), e.g. 2026H
+    semester: !/^\d{4}[HV]$/.test(semester) ? 'Please choose a semester.' : null,
+  })
+}

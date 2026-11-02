@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import { useAsync } from '../hooks/useAsync'
 import { getCourses, deleteCourse } from '../services/courseService'
@@ -12,6 +13,11 @@ import { formatSemester } from '../utils/semesters'
 
 export function CoursesPage() {
   const { isAdmin } = useAuth()
+
+  
+  // Success message sent from the form page after create/edit.
+  const location = useLocation()
+  const [successMessage, setSuccessMessage] = useState(location.state?.message ?? null)
 
   // Load all courses from the API (GET /api/CourseSessions).
   const { data: courses, loading, error, reload } = useAsync(getCourses)
@@ -67,11 +73,22 @@ export function CoursesPage() {
 
   return (
     <>
-      <PageHeader
+            <PageHeader
         eyebrow="Courses"
         title="Course sessions"
-        description="All course sessions. Share the join code with your students."
+        description={
+          isAdmin
+            ? 'Create course sessions and share the join code with your students.'
+            : 'All course sessions.'
+        }
+        actions={
+          isAdmin && <Link to="/courses/new" className="btn btn-primary">+ New course</Link>
+        }
       />
+
+      {successMessage && (
+        <Alert type="success" onClose={() => setSuccessMessage(null)}>{successMessage}</Alert>
+      )}
 
       {deleteError && (
         <Alert type="error" title="Could not delete course" onClose={() => setDeleteError(null)}>
@@ -143,6 +160,9 @@ export function CoursesPage() {
                     <td data-label="Join code"><code className="join-code">{course.joinCode}</code></td>
                     {isAdmin && (
                       <td className="text-right actions-cell">
+                                                <Link to={`/courses/${course.id}/edit`} className="btn btn-ghost btn-sm">
+                          Edit
+                        </Link>
                         <button
                           type="button"
                           className="btn btn-danger-ghost btn-sm"
