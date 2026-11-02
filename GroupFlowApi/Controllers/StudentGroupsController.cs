@@ -27,7 +27,16 @@ public class StudentGroupsController : ControllerBase
             Id = group.Id,
             GroupName = group.GroupName,
             ProjectTopic = group.ProjectTopic,
-            CourseSessionId = group.CourseSessionId
+            CourseSessionId = group.CourseSessionId,
+            Members = group.GroupMemberships
+                .Where(m => m.CourseMember != null)
+                .Select(m => new GroupMemberDto
+                {
+                    Id = m.CourseMember!.Id,
+                    Name = m.CourseMember.Name,
+                    Email = m.CourseMember.Email
+                })
+                .ToList()
         };
     }
 

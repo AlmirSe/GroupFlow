@@ -20,6 +20,8 @@ public class StudentGroupRepository : IStudentGroupRepository
     {
         var query = _context.StudentGroups
             .AsNoTracking()
+            .Include(g => g.GroupMemberships)
+                .ThenInclude(m => m.CourseMember)
             .AsQueryable();
 
         if (courseSessionId.HasValue)
@@ -46,6 +48,8 @@ public class StudentGroupRepository : IStudentGroupRepository
     public async Task<StudentGroup?> GetByIdAsync(int id)
     {
         return await _context.StudentGroups
+            .Include(g => g.GroupMemberships)
+                .ThenInclude(m => m.CourseMember)
             .FirstOrDefaultAsync(g => g.Id == id);
     }
 
