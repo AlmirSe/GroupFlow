@@ -40,7 +40,7 @@ export function RegisterPage() {
           <span>GroupFlow</span>
         </div>
         <h1>Create account</h1>
-        <p className="muted">New accounts are student accounts.</p>
+        <p className="muted">Create an account to manage courses and groups.</p>
 
         {error && <Alert type="error" onClose={() => setError(null)}>{error}</Alert>}
 
@@ -60,7 +60,7 @@ export function RegisterPage() {
             name="password"
             type="password"
             autoComplete="new-password"
-            hint="At least 6 characters, with an uppercase letter, a lowercase letter and a digit."
+            hint="At least 6 characters, with an uppercase letter, a lowercase letter, a digit and a special character."
             value={form.values.password}
             onChange={form.handleChange}
             onBlur={form.handleBlur}

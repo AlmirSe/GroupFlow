@@ -19,12 +19,12 @@ export function validateLogin({ email, password }) {
 }
 
 export function validateRegister({ email, password, confirmPassword }) {
-  // Same password rules as ASP.NET Identity in Subapp 1.
+  // Same password rules as ASP.NET Identity's defaults in the API.
   let passwordError = null
   if (password.length < 6) passwordError = 'Password must be at least 6 characters.'
   else if (!/[A-Z]/.test(password)) passwordError = 'Password must contain an uppercase letter.'
   else if (!/[a-z]/.test(password)) passwordError = 'Password must contain a lowercase letter.'
-  else if (!/\d/.test(password)) passwordError = 'Password must contain a digit.'
+  else if (!/[^A-Za-z0-9]/.test(password)) passwordError = 'Password must contain a special character, e.g. ! or #.'
 
   return compact({
     email: !EMAIL_PATTERN.test(email.trim()) ? 'Please enter a valid email address.' : null,

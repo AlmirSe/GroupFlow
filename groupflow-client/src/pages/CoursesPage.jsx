@@ -188,7 +188,7 @@ export function CoursesPage() {
       <ConfirmDialog
         open={pendingDelete !== null}
         title="Delete course?"
-        message={`"${pendingDelete?.courseName}" and all its groups and members will be permanently deleted.`}
+        message={`"${pendingDelete?.courseName}" will be permanently deleted. Courses that still have groups or students cannot be deleted.`}
         busy={deleting}
         onConfirm={confirmDelete}
         onCancel={() => setPendingDelete(null)}

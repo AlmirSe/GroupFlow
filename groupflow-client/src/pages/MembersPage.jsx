@@ -168,7 +168,7 @@ export function MembersPage() {
       <ConfirmDialog
         open={pendingDelete !== null}
         title="Remove student?"
-        message={`${pendingDelete?.name} will be removed from the course and from their group.`}
+        message={`${pendingDelete?.name} will be removed from the course. Students who are in a group must leave it first.`}
         confirmLabel="Remove"
         busy={deleting}
         onConfirm={confirmDelete}

@@ -39,15 +39,32 @@ so no CORS setup is needed in development.
 
 ## Logging in
 
-Until login is connected to the API, the client uses built-in demo accounts
-(`VITE_USE_MOCK=true` in `.env`):
+The client uses the real ASP.NET API for authentication
+(ASP.NET Identity, `/api/auth/register` and `/api/auth/login`).
+
+1. Start the API first (terminal in `GroupFlowApi`):
+   ```bash
+   dotnet ef database update      # only the first time
+   dotnet run --launch-profile http   # http://localhost:5158
+   ```
+2. Start the client (`npm run dev`) and click **Create one** to register.
+3. Password rules (Identity defaults): at least 6 characters, with an
+   uppercase letter, a lowercase letter, a digit and a special character,
+   e.g. `Test123!`.
+
+There are no seeded users, so register a new account the first time.
+The API has no roles, so every logged-in user is treated as a teacher
+(admin), which the assignment allows.
+
+### Demo mode (without the API)
+
+Set `VITE_USE_MOCK=true` in `.env` and restart `npm run dev`. The app then
+uses built-in mock data and these demo accounts:
 
 | Role | Email | Password |
 |---|---|---|
 | Teacher (Admin) | admin@groupflow.no | Admin123 |
 | Student | student@groupflow.no | Student123 |
-
-New accounts can also be created with **Create one** on the login page (they get the Student role).
 
 ## Trying the app
 

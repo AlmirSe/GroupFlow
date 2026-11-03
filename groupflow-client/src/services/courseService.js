@@ -13,12 +13,11 @@ export async function getCourse(id) {
   return request(`/CourseSessions/${id}`)
 }
 
-// Create a new course session. The server generates the join code,
-// but the API model still requires the field, so we send a placeholder.
-export async function createCourse(course) {
+// Create a new course session. The server generates the join code.
+   export async function createCourse(course) {
   return request('/CourseSessions', {
     method: 'POST',
-    body: { ...course, joinCode: 'PENDING' },
+    body: course,
   })
 }
 
