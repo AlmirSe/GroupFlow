@@ -37,6 +37,7 @@ public class CourseSessionsController : ControllerBase
     }
 
     // GET: api/CourseSessions
+    // All authenticated users can view courses.
     [HttpGet]
     public async Task<ActionResult<IEnumerable<CourseSessionDto>>> GetAll()
     {
@@ -56,6 +57,7 @@ public class CourseSessionsController : ControllerBase
     }
 
     // GET: api/CourseSessions/1
+    // All authenticated users can view a course.
     [HttpGet("{id:int}")]
     public async Task<ActionResult<CourseSessionDto>> GetById(int id)
     {
@@ -72,7 +74,9 @@ public class CourseSessionsController : ControllerBase
     }
 
     // POST: api/CourseSessions
+    // Only Admin can create courses.
     [HttpPost]
+    [Authorize(Roles = "Admin")]
     public async Task<ActionResult<CourseSessionDto>> Create(
         [FromBody] SaveCourseSessionDto dto)
     {
@@ -84,6 +88,7 @@ public class CourseSessionsController : ControllerBase
 
         // Generate a unique six-character join code.
         string joinCode;
+
         do
         {
             joinCode = Convert.ToHexString(
@@ -113,7 +118,9 @@ public class CourseSessionsController : ControllerBase
     }
 
     // PUT: api/CourseSessions/1
+    // Only Admin can update courses.
     [HttpPut("{id:int}")]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Update(
         int id,
         [FromBody] SaveCourseSessionDto dto)
@@ -144,7 +151,9 @@ public class CourseSessionsController : ControllerBase
     }
 
     // DELETE: api/CourseSessions/1
+    // Only Admin can delete courses.
     [HttpDelete("{id:int}")]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Delete(int id)
     {
         var course = await _context.CourseSessions.FindAsync(id);

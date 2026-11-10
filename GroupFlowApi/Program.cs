@@ -16,12 +16,14 @@ builder.Services.AddDbContext<GroupFlowApiDbContext>(options =>
 // Repository Pattern
 builder.Services.AddScoped<IStudentGroupRepository, StudentGroupRepository>();
 
-// Identity authentication with bearer tokens
-builder.Services.AddAuthorization();
-
+// Identity authentication with bearer tokens and roles
 builder.Services
     .AddIdentityApiEndpoints<IdentityUser>()
+    .AddRoles<IdentityRole>()
     .AddEntityFrameworkStores<GroupFlowApiDbContext>();
+
+// Authorization
+builder.Services.AddAuthorization();
 
 // Allow React frontend
 builder.Services.AddCors(options =>
@@ -30,7 +32,8 @@ builder.Services.AddCors(options =>
     {
         policy.WithOrigins(
                 "http://localhost:5173",
-                "http://localhost:5174"
+                "http://localhost:5174",
+                "http://localhost:5175"
             )
             .AllowAnyHeader()
             .AllowAnyMethod();
@@ -42,28 +45,54 @@ builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
+// Create Identity roles on startup
+using (var scope = app.Services.CreateScope())
+{
+    var roleManager = scope.ServiceProvider
+        .GetRequiredService<RoleManager<IdentityRole>>();
+
+    string[] roles = { "Admin", "Student" };
+
+    foreach (var role in roles)
+    {
+        if (!await roleManager.RoleExistsAsync(role))
+        {
+            var result = await roleManager.CreateAsync(
+                new IdentityRole(role));
+
+            if (!result.Succeeded)
+            {
+                throw new InvalidOperationException(
+                    $"Could not create role: {role}");
+            }
+        }
+    }
+}
+
+// OpenAPI
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
 else
 {
-    // Require HTTPS outside development
     app.UseHttpsRedirection();
 }
 
-// Enable CORS
+// CORS
 app.UseCors("ReactFrontend");
 
-// Authentication must run before authorization
+// Authentication and authorization
 app.UseAuthentication();
 app.UseAuthorization();
 
 // Identity endpoints
-app.MapGroup("/api/auth").MapIdentityApi<IdentityUser>();
+app.MapGroup("/api/auth")
+    .MapIdentityApi<IdentityUser>();
 
 // API controllers
 app.MapControllers();
 
 app.Run();
+
 
