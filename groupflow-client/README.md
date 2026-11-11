@@ -52,9 +52,11 @@ The client uses the real ASP.NET API for authentication
    uppercase letter, a lowercase letter, a digit and a special character,
    e.g. `Test123!`.
 
-There are no seeded users, so register a new account the first time.
-The API has no roles, so every logged-in user is treated as a teacher
-(admin), which the assignment allows.
+There are no pre created user accounts, so users must create a new account before logging in. 
+The API uses two roles: Admin and Student. 
+Admin users can create, edit and delete courses.
+Students have limited access to these functions. 
+The Admin and Student roles are created automatically by the API. However, new users are not automatically assigned the Admin role. 
 
 ### Demo mode (without the API)
 
@@ -68,7 +70,9 @@ uses built-in mock data and these demo accounts:
 
 ## Trying the app
 
-The database starts empty. A suggested walkthrough:
+The database starts empty. To test the application with the real API, an Admin account is required for administrative functions such as creating courses. The demo accounts listed above are only available in mock mode.
+
+A suggested walkthrough:
 
 1. Log in as **teacher** → **Courses** → **+ New course** (create one or more courses).
 2. **Members** → **+ Add student**: add a student with the email `student@groupflow.no`
