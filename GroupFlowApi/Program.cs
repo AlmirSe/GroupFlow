@@ -69,6 +69,57 @@ using (var scope = app.Services.CreateScope())
     }
 }
 
+// Seed Teacher account for local examination
+if (app.Environment.IsDevelopment())
+{
+    using var scope = app.Services.CreateScope();
+
+    var userManager = scope.ServiceProvider
+        .GetRequiredService<UserManager<IdentityUser>>();
+
+    const string email = "teacher@groupflow.no";
+    var password = app.Configuration["DemoTeacher:Password"];
+
+    if (!string.IsNullOrWhiteSpace(password))
+    {
+        var user = await userManager.FindByEmailAsync(email);
+
+        if (user == null)
+        {
+            user = new IdentityUser
+            {
+                UserName = email,
+                Email = email,
+                EmailConfirmed = true
+            };
+
+            var result = await userManager.CreateAsync(user, password);
+
+            if (!result.Succeeded)
+            {
+                throw new InvalidOperationException(
+                    "Could not create Teacher account.");
+            }
+        }
+        else if (!await userManager.CheckPasswordAsync(user, password))
+        {
+            throw new InvalidOperationException(
+                "The existing Teacher account password does not match the configured demo password.");
+        }
+
+        if (!await userManager.IsInRoleAsync(user, "Admin"))
+        {
+            var result = await userManager.AddToRoleAsync(user, "Admin");
+
+            if (!result.Succeeded)
+            {
+                throw new InvalidOperationException(
+                    "Could not assign Admin role.");
+            }
+        }
+    }
+}
+
 // OpenAPI
 if (app.Environment.IsDevelopment())
 {
